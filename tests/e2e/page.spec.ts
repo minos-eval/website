@@ -42,6 +42,13 @@ test('contact shows no placeholder until an email exists', async ({ page }) => {
   await expect(page.getByText('Email address coming soon')).toHaveCount(0);
 });
 
+for (const path of ['/', '/tr']) {
+  test(`contact links to LinkedIn on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('footer').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/company/minos-eval/');
+  });
+}
+
 test('credit is the last line and links out', async ({ page }) => {
   await page.goto('/');
   const last = page.locator('footer > *').last();

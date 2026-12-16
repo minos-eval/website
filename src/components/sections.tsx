@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { withBase } from '@/lib/base-path';
-import { CONTACT_EMAIL, type SiteContent } from '@/content/site';
+import { CONTACT_EMAIL, LINKEDIN_URL, type SiteContent } from '@/content/site';
 import { HowFlow } from './HowFlow';
 import styles from './sections.module.css';
 
@@ -133,6 +133,9 @@ export function Close({ c }: SectionProps) {
             {CONTACT_EMAIL}
           </a>
         )}
+        <a className={styles.contact} href={LINKEDIN_URL}>
+          LinkedIn
+        </a>
       </div>
       <p className={styles.credit}>
         {c.credit.photoLabel} <a href={PHOTO_URL}>George E. Koronaios</a>, <a href={LICENSE_URL}>CC BY-SA 4.0</a>,{' '}

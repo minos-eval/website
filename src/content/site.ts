@@ -8,6 +8,7 @@ export type SectionId = 'problem' | 'how' | 'rule' | 'minos' | 'data';
 
 /** Stays null until a publishable address exists. The closing link is not rendered without it. */
 export const CONTACT_EMAIL: string | null = null;
+export const LINKEDIN_URL = 'https://www.linkedin.com/company/minos-eval/';
 
 export interface SiteContent {
   locale: Locale;
