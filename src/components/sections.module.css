@@ -6,7 +6,6 @@
 .modes,
 .data,
 .footer {
-  --gutter: clamp(1.25rem, 3.34vw, 3rem);
   --title: 'FLAR' 100, 'VOLM' 0;
 }
 
@@ -16,7 +15,7 @@
 .myth,
 .modes,
 .data {
-  max-width: 110rem;
+  max-width: calc(var(--content) + 2 * var(--gutter));
   margin-inline: auto;
   padding: 8rem var(--gutter);
   scroll-margin-top: 6rem;
@@ -25,7 +24,7 @@
 .problem h2,
 .rule h2,
 .data h2 {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
   font-variation-settings: var(--title);
   font-weight: 540;
   letter-spacing: -0.02em;
@@ -46,17 +45,15 @@
 /* Hero */
 .hero {
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 36rem;
+  height: var(--hero);
 }
 
 .heroCopy {
   position: absolute;
   z-index: 6;
   top: clamp(7rem, 19vh, 11rem);
-  left: calc(min(75vw, 125rem) * 0.837);
-  right: var(--gutter);
+  left: calc(var(--inset) + var(--column) * 0.57);
+  right: var(--inset);
   max-width: 35rem;
   opacity: var(--hero-copy-opacity, 1);
 }
@@ -69,7 +66,7 @@
 
 .heroCopy h1 {
   margin-bottom: 1.5rem;
-  font-size: clamp(2.5rem, 4.3vw, 4.25rem);
+  font-size: clamp(2.5rem, 4.3vw, 3.5rem);
   font-variation-settings: var(--title);
   font-weight: 560;
   letter-spacing: -0.02em;
@@ -307,7 +304,7 @@
 
   section.flow strong {
     grid-column: 2;
-    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    font-size: clamp(2rem, 3.4vw, 2.5rem);
     line-height: 1.1;
     text-align: center;
     text-wrap: balance;
@@ -451,7 +448,7 @@
 
 .data h2 {
   max-width: 58rem;
-  font-size: clamp(2.5rem, 5.6vw, 5rem);
+  font-size: clamp(2.5rem, 5.6vw, 4rem);
   line-height: 1.04;
 }
 
@@ -475,7 +472,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: max(39.2vw, 22rem);
+  height: clamp(22rem, 34vw, 35rem);
   background:
     linear-gradient(0deg, rgb(20 12 7 / 0.5), rgb(20 12 7 / 0.1) 70%),
     var(--kumas) right bottom / cover no-repeat;
@@ -485,7 +482,7 @@
 
 .close,
 .credit {
-  max-width: calc(110rem - 2 * var(--gutter));
+  max-width: var(--content);
   margin-inline: auto;
 }
 
@@ -519,7 +516,7 @@ a.contact {
 .credit {
   margin-top: 6rem;
   color: #f0dcc9;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 

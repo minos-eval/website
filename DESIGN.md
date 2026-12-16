@@ -23,14 +23,14 @@ typography:
     fontVariation: "'FLAR' 100, 'VOLM' 0"
   display:
     fontFamily: "Commissioner, system-ui, sans-serif"
-    fontSize: "clamp(2.5rem, 4.3vw, 4.25rem)"
+    fontSize: "clamp(2.5rem, 4.3vw, 3.5rem)"
     fontWeight: 560
     lineHeight: 1.04
     letterSpacing: "-0.02em"
     fontVariation: "'FLAR' 100, 'VOLM' 0"
   headline-lg:
     fontFamily: "Commissioner, system-ui, sans-serif"
-    fontSize: "clamp(2.5rem, 5vw, 4.5rem)"
+    fontSize: "clamp(2.5rem, 5vw, 3.75rem)"
     fontWeight: 540
     lineHeight: 1.06
     letterSpacing: "-0.02em"
@@ -89,7 +89,7 @@ typography:
     fontWeight: 650
   nav:
     fontFamily: "Commissioner, system-ui, sans-serif"
-    fontSize: "0.9375rem"
+    fontSize: "1rem"
     fontWeight: 520
   label:
     fontFamily: "Commissioner, system-ui, sans-serif"
@@ -97,7 +97,7 @@ typography:
     fontWeight: 550
   caption:
     fontFamily: "Commissioner, system-ui, sans-serif"
-    fontSize: "0.8125rem"
+    fontSize: "0.875rem"
     fontWeight: 420
     lineHeight: 1.5
 rounded:
@@ -217,8 +217,8 @@ Two local tints stay outside the token set and belong to one element each: the h
 
 ### Hierarchy
 - **Display Greek** (520, 3.5rem to 15.5rem at 17.2vw, line-height 1): The ΜΙΝΩΣ wordmark, one use per page, set in `greek` with no wrap.
-- **Display** (560, 2.5rem to 4.25rem at 4.3vw, line-height 1.04): The page title, beside the painting's gaze.
-- **Headline Large** (540, 2.5rem to 4.5rem at 5vw, line-height 1.06): Section statements that stand alone as full sentences.
+- **Display** (560, 2.5rem to 3.5rem at 4.3vw, line-height 1.04): The page title, beside the painting's gaze.
+- **Headline Large** (540, 2.5rem to 3.75rem at 5vw, line-height 1.06): Section statements that stand alone as full sentences.
 - **Headline** (540, 2rem to 3rem at 3.4vw, line-height 1.1): Section titles that lead a list or grid, and the closing line.
 - **Title Large** (530, 2.25rem, line-height 1.15): Names in a set of equal options, and short section titles beside body text.
 - **Title** (530, 1.875rem, line-height 1.15): Step names in a sequence, 1.5rem below 1024px.
@@ -228,9 +228,9 @@ Two local tints stay outside the token set and belong to one element each: the h
 - **Body** (420, 1.1875rem, line-height 1.55): Default reading text, 30 to 34rem measure.
 - **Body Small** (420, 1.0625rem, line-height 1.55): Column, step, and ledger text. This is the small end of reading text.
 - **Brand** (650, 1rem): The product name beside the tile.
-- **Nav** (520, 0.9375rem): Tabs and the language switch, 1.25rem in the mobile menu.
+- **Nav** (520, 1rem, which is 14px on wide screens): Tabs and the language switch, 1.25rem in the mobile menu.
 - **Label** (550, 0.875rem): The sample tag only, in sentence case.
-- **Caption** (420, 0.8125rem, line-height 1.5): Image credit only.
+- **Caption** (420, 0.875rem, line-height 1.5): Image credit only.
 
 Titles balance their line breaks and reading sentences use pretty wrapping. Sequence numbers use tabular figures.
 
@@ -241,23 +241,23 @@ Titles balance their line breaks and reading sentences use pretty wrapping. Sequ
 
 ## Layout
 
-The page is one long column of full-width sections with a 110rem maximum, centred, using a fluid gutter. Sections are spaced by `section` padding, dropping to `section-stacked` below 1024px. Anchored sections stop 6rem below the top, so a title never hides under the menu bar. The opening section is full height, and the painting occupies min(75vw, 125rem) from the left edge, with the copy to its right at gaze height.
+The page is one long column of full-width sections whose content is at most 1120px wide, centred, using a fluid gutter. From 1024px the root font size is 87.5%, so type and spacing step back together; rem values in this document are relative to that root. Sections are spaced by `section` padding, dropping to `section-stacked` below 1024px. Anchored sections stop 6rem below the top, so a title never hides under the menu bar. The header lines up with the same 1120px column. The opening section ends 80px below the point where the painting dissolves (at most 86vh, at least 520px), so the next section shows on the first screen. The painting sits inside the same centred column: it is 70% of the column wide, and the 13% that hangs out to its left is where its left edge fades. The copy starts at 57% of the column, to the right of the painting at gaze height.
 
 Three grids recur. Equal thirds with a 3rem gap hold parallel ideas. A narrow sticky title column (22rem, 15rem below 1280px) beside a flowing list holds sequences. Equal halves with a 7rem gap pair an argument with its worked example.
 
-Below 1024px every grid collapses to one column, offset copy returns to the left edge, the painting moves above the copy at min(93.6vw, 60svh) tall, and the tabs fold into a menu. Body text stays at its desktop size.
+Below 1024px every grid collapses to one column, offset copy returns to the left edge, the painting moves above the copy at min(93.6vw, 60svh) tall, and the tabs fold into a menu. The root font size returns to 100%.
 
 ### Named Rules
-**The Gaze Column Rule.** Supporting copy sits at 63.7% of the section width, the same line the hero copy starts on, so the page keeps reading in the direction Minos looks. Large titles start at the left edge and their supporting text answers from the gaze column.
+**The Gaze Column Rule.** Supporting copy sits at 63.7% of the section width, so the page keeps reading in the direction Minos looks. Large titles start at the left edge and their supporting text answers from the gaze column.
 
 ## Elevation & Depth
 
 The system is flat. There is no `box-shadow`, `text-shadow`, or `backdrop-filter` anywhere in the build. All depth comes from the painting dissolving into the ground and from simple stacking: painting, then hero copy, then header.
 
 ### Dissolve Vocabulary
-- **Painting edge** (`linear-gradient(90deg, #000 80%, transparent 100%)` intersected with `linear-gradient(180deg, #000 34%, transparent 51%)`, as a mask): The painting melts right and down. The stops are tied to the image's proportions, so short screens still hide the lower chest.
+- **Painting edge** (`linear-gradient(90deg, transparent 0, #000 14%, #000 80%, transparent 100%)`, without the left fade below 1024px, intersected with `linear-gradient(180deg, #000 34%, transparent 51%)`, as a mask): The painting melts left, right and down, so it never touches the edge of a wide screen. The stops are tied to the image's proportions, so short screens still hide the lower chest.
 - **Top fade** (`linear-gradient(180deg, rgb(20 12 7 / 0.7), transparent)`, 7.5rem tall): Keeps the header legible over the painting and fades out as the painting collapses.
-- **Bar shade** (`linear-gradient(90deg, rgb(20 12 7 / 0.82) 0, rgb(20 12 7 / 0.78) 12.5rem, rgb(20 12 7 / 0.14) 19rem, rgb(20 12 7 / 0.14) 100%)`; below 1024px `linear-gradient(90deg, rgb(20 12 7 / 0.62) 0, rgb(20 12 7 / 0.55) 10.75rem, rgb(20 12 7 / 0.08) 12.5rem, rgb(20 12 7 / 0.08) 100%)`): Darkens the strip behind the brand once the painting becomes the bar, lighter on stacked layouts so the eye strip keeps its colour.
+- **Bar shade** (`linear-gradient(90deg, rgb(20 12 7 / 0.82) 0, rgb(20 12 7 / 0.78) calc(var(--inset) + 8rem), rgb(20 12 7 / 0.14) calc(var(--inset) + 15rem), rgb(20 12 7 / 0.14) 100%)`; below 1024px `linear-gradient(90deg, rgb(20 12 7 / 0.62) 0, rgb(20 12 7 / 0.55) 10.75rem, rgb(20 12 7 / 0.08) 12.5rem, rgb(20 12 7 / 0.08) 100%)`): Darkens the strip behind the brand once the painting becomes the bar, lighter on stacked layouts so the eye strip keeps its colour.
 - **Drapery scrim** (`linear-gradient(0deg, rgb(20 12 7 / 0.5), rgb(20 12 7 / 0.1) 70%)`, masked by `linear-gradient(0deg, #000 58%, transparent 100%)`): Holds cream text over the drapery and melts its top into the ground. The drapery image carries its own matte along the cloth's edge, anchored right and bottom.
 
 ### Named Rules
@@ -295,8 +295,8 @@ A worked example, marked as a sample by a small outlined tag, then a definition 
 ### Painting Bar
 The signature component. The real painting sits fixed behind the header and collapses as a direct function of scroll, with no timing of its own. It stops when the reader stops and reverses when they scroll back.
 
-- **Travel:** Complete at 0.8 of the viewport height, or when the painting's height has shrunk to the bar on stacked layouts.
-- **End state:** Scale 0.78 (0.62 stacked), with the eye held on the bar's midline and a 1px bottom edge once fully docked.
+- **Travel:** Complete at 0.8 of the hero height, or when the painting's height has shrunk to the bar on stacked layouts.
+- **End state:** Scale 0.78 (0.62 stacked), with the eye held on the bar's midline, 250px right of the brand on wide layouts, and a 1px bottom edge once fully docked.
 - **Fades:** The hero copy fades out by about 36% of travel (wide layouts only), the bar shade fades in from 40% to 90%, and the bar ground fades in from 55% to 85%.
 - **Reduced motion:** No intermediate frames. The page shows the hero at the top and the docked bar otherwise, and smooth anchor scrolling is off.
 

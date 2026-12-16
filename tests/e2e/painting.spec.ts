@@ -16,7 +16,7 @@ test('grows back when scrolling up', async ({ page }) => {
   await scrollTo(page, 720);
   await expect.poll(() => boxHeight(page)).toBe(84);
   await scrollTo(page, 0);
-  await expect.poll(() => boxHeight(page)).toBe(900);
+  await expect.poll(() => boxHeight(page)).toBe(663);
 });
 
 test('hero copy fades out as the painting leaves', async ({ page }) => {

@@ -1,5 +1,4 @@
 .header {
-  --gutter: clamp(1.25rem, 3.34vw, 3rem);
   position: absolute;
   z-index: 7;
   top: 0;
@@ -9,8 +8,8 @@
   align-items: center;
   justify-content: space-between;
   height: 84px;
-  padding: 0 var(--gutter);
-  font-size: 0.9375rem;
+  padding: 0 var(--inset);
+  font-size: 1rem;
   font-weight: 520;
 }
 
@@ -94,6 +93,8 @@ a.option:hover {
 @media (max-width: 1023.98px) {
   .header {
     height: 64px;
+    padding: 0 var(--gutter);
+    font-size: 0.9375rem;
   }
 
   .menuButton {

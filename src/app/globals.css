@@ -6,6 +6,13 @@
   --line: #33241a;
   --red: #ff5f6d;
   --greek: #8f5c39;
+  /* Wide-layout geometry. Must match WIDE_* in src/lib/collapse.ts. */
+  --content: 1120px;
+  --hero: max(min(86vh, var(--painting) * 0.743 + 80px), 520px);
+  --gutter: clamp(1.25rem, 3.34vw, 3rem);
+  --inset: max(var(--gutter), (100vw - var(--content)) / 2);
+  --column: calc(100vw - 2 * var(--inset));
+  --painting: calc(var(--column) * 0.7);
 }
 
 *,
@@ -19,6 +26,13 @@
 html {
   background: var(--ground);
   scrollbar-color: #4a3a2e var(--ground);
+}
+
+/* Wide screens step back: every rem-based size and space shrinks together, and the reader's own font setting still counts. */
+@media (min-width: 1024px) {
+  html {
+    font-size: 87.5%;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

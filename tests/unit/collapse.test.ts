@@ -1,24 +1,26 @@
 import { describe, expect, test } from 'vitest';
-import { barHeightFor, collapseFrame, imageWidthFor, layoutFor, stackedCopyTop } from '@/lib/collapse';
+import { barHeightFor, collapseFrame, imageWidthFor, layoutFor, stackedCopyTop, wideHeroHeight } from '@/lib/collapse';
 
 const desktop = { width: 1440, height: 900 };
-const distance = 720;
+const heroHeight = 784 * 0.743 + 80;
+const distance = 0.8 * heroHeight;
 
 describe('collapseFrame', () => {
   test('hero frame', () => {
     const frame = collapseFrame(0, desktop);
-    expect(frame).toMatchObject({ progress: 0, boxHeight: 900, imageScale: 1, barOpacity: 0, shadeOpacity: 0, copyOpacity: 1 });
-    expect(frame.imageWidth).toBe(1080);
-    expect(frame.imageX).toBeCloseTo(-70, 0);
-    expect(frame.imageY).toBeCloseTo(-24, 0);
+    expect(frame).toMatchObject({ progress: 0, imageScale: 1, barOpacity: 0, shadeOpacity: 0, copyOpacity: 1 });
+    expect(frame.boxHeight).toBeCloseTo(heroHeight);
+    expect(frame.imageWidth).toBeCloseTo(784);
+    expect(frame.imageX).toBeCloseTo(58, 0);
+    expect(frame.imageY).toBeCloseTo(-17, 0);
   });
 
-  test('bar frame at 0.8 of the viewport height', () => {
+  test('bar frame at 0.8 of the hero height', () => {
     const frame = collapseFrame(distance, desktop);
     expect(frame).toMatchObject({ progress: 1, boxHeight: 84, barOpacity: 1, shadeOpacity: 1, copyOpacity: 0 });
     expect(frame.imageScale).toBeCloseTo(0.78);
-    expect(Math.abs(frame.imageX - -98)).toBeLessThan(1);
-    expect(Math.abs(frame.imageY - -160)).toBeLessThan(1);
+    expect(Math.abs(frame.imageX - -53)).toBeLessThan(1);
+    expect(Math.abs(frame.imageY - -105)).toBeLessThan(1);
   });
 
   test('ramps match the spec', () => {
@@ -44,7 +46,7 @@ describe('collapseFrame', () => {
   });
 
   test('the lower edge dissolves mid-collapse and is gone in the bar', () => {
-    expect(collapseFrame(320, desktop).bottomFadeHeight).toBeGreaterThan(100);
+    expect(collapseFrame(distance * 0.44, desktop).bottomFadeHeight).toBeGreaterThan(100);
     expect(collapseFrame(distance, desktop).bottomFadeHeight).toBe(0);
   });
 
@@ -77,8 +79,21 @@ describe('collapseFrame', () => {
     expect(barHeightFor('stacked')).toBe(64);
   });
 
-  test('image stays near its source width on very wide screens', () => {
-    expect(imageWidthFor({ width: 2560, height: 1440 })).toBe(1920);
-    expect(imageWidthFor({ width: 3840, height: 2160 })).toBe(2000);
+  test('image stops growing with the content column on very wide screens', () => {
+    expect(imageWidthFor({ width: 2560, height: 1440 })).toBe(784);
+    expect(imageWidthFor({ width: 3840, height: 2160 })).toBe(784);
+  });
+
+  test('the painting keeps its place in the centred column at every wide size', () => {
+    for (const width of [1440, 1920, 2560, 3840]) {
+      const column = (width - 1120) / 2;
+      expect(collapseFrame(0, { width, height: 1200 }).imageX - column).toBeCloseTo(-101.92);
+    }
+  });
+
+  test('the hero ends just below the painting, but never grows past the screen or under its floor', () => {
+    expect(wideHeroHeight(desktop)).toBeCloseTo(heroHeight);
+    expect(wideHeroHeight({ width: 1920, height: 700 })).toBeCloseTo(602);
+    expect(wideHeroHeight({ width: 1440, height: 500 })).toBe(520);
   });
 });
