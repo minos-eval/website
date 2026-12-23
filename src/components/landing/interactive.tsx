@@ -211,6 +211,29 @@ const MISMATCH = [
 
 export function Calibration({ k }: { k: SiteContent['calibration'] }) {
   const [after, setAfter] = useState(0);
+  const grid = useRef<HTMLDivElement>(null);
+  // Scrolling drives the comparison: once the grid's middle passes the middle of the screen it shows "after".
+  useEffect(() => {
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const r = grid.current!.getBoundingClientRect();
+      setAfter(r.top + r.height / 2 < innerHeight * 0.5 ? 1 : 0);
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    paint();
+    return () => {
+      removeEventListener('scroll', queue);
+      removeEventListener('resize', queue);
+    };
+  }, []);
   const bad = MISMATCH[after];
   const cell = (i: number) => ({ '--k': i }) as CSSProperties;
   return (
@@ -220,7 +243,7 @@ export function Calibration({ k }: { k: SiteContent['calibration'] }) {
         <p className="lead2 rv" style={{ '--d': 3 } as CSSProperties}>
           {k.lead}
         </p>
-        <div className="calg rv" style={{ '--d': 4 } as CSSProperties}>
+        <div ref={grid} className="calg rv" style={{ '--d': 4 } as CSSProperties}>
           <span>{k.engineer}</span>
           <div className="cells" aria-hidden="true">
             {[...RECORDS].map((r, i) => (
@@ -246,12 +269,10 @@ export function Calibration({ k }: { k: SiteContent['calibration'] }) {
           </div>
         </div>
         <div className="calbar rv" style={{ '--d': 5 } as CSSProperties}>
-          <div className="seg" role="group" aria-label={k.groupLabel}>
-            {[k.before, k.after].map((label, i) => (
-              <button key={label} type="button" aria-pressed={after === i} onClick={() => setAfter(i)}>
-                {label}
-              </button>
-            ))}
+          <div className={after ? 'calsteps done' : 'calsteps'} aria-hidden="true">
+            <span className={after ? '' : 'on'}>{k.before}</span>
+            <i />
+            <span className={after ? 'on' : ''}>{k.after}</span>
           </div>
           <span className="sample">{k.legend}</span>
         </div>

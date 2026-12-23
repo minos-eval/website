@@ -29,10 +29,13 @@ for (const { path, locale } of pages) {
     await expect(page.locator('.stamp strong')).toHaveText(c.verdict.pass);
   });
 
-  test(`calibration switch changes the count on ${path}`, async ({ page }) => {
+  test(`scrolling past the calibration grid shows the corrected count on ${path}`, async ({ page }) => {
     await page.goto(path);
-    await page.getByRole('button', { name: c.calibration.after }).click();
-    await expect(page.locator('.calg .res b')).toHaveText('1');
+    const count = page.locator('.calg .res b');
+    await page.locator('.calg').evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.8));
+    await expect(count).toHaveText('5');
+    await page.locator('.calg').evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - innerHeight * 0.2));
+    await expect(count).toHaveText('1');
   });
 
   test(`faq has no placeholder answers on ${path}`, async ({ page }) => {

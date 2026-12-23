@@ -71,7 +71,6 @@ export interface SiteContent {
     judge: string;
     before: string;
     after: string;
-    groupLabel: string;
     disagreementsBefore: string;
     disagreementsAfter: string;
     legend: string;
@@ -311,7 +310,6 @@ const en: SiteContent = {
     judge: 'LLM judge',
     before: 'Before calibration',
     after: 'After calibration',
-    groupLabel: 'Calibration',
     disagreementsBefore: 'disagreements, each traced to the metric it came from.',
     disagreementsAfter: 'disagreement left. Your engineer approves the fix.',
     legend: 'Filled square passed, empty square failed. Sample: the same 20 records before and after the metric definition was corrected.',
@@ -579,7 +577,6 @@ const tr: SiteContent = {
     judge: 'LLM judge',
     before: 'Kalibrasyondan önce',
     after: 'Kalibrasyondan sonra',
-    groupLabel: 'Kalibrasyon',
     disagreementsBefore: 'uyuşmazlık, her biri geldiği metrikle işaretli.',
     disagreementsAfter: 'uyuşmazlık kaldı. Düzeltmeyi mühendisiniz onaylar.',
     legend: 'Dolu kare geçti, boş kare kaldı. Örnek: metrik tanımı düzeltilmeden önce ve sonra aynı 20 kayıt.',
