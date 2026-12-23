@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>(()=>{const q=new URLSearchParams(location.search).get("theme");document.documentElement.dataset.theme=q||localStorage.getItem("minos-theme")||"light";})()</script>
+<title>MINOS · mock v2</title>
+<style>
+/* ---------- Tokens (Apple semantic names, brand red as accent) ---------- */
+:root {
+  --bg: #ffffff;
+  --bg-2: #f5f5f7;
+  --bg-cell: #ffffff;
+  --label: #1d1d1f;
+  --label-2: #6e6e73;
+  --label-3: rgba(60, 60, 67, 0.3);
+  --separator: rgba(60, 60, 67, 0.18);
+  --fill-2: rgba(120, 120, 128, 0.1);
+  --red: #c8102e;          /* brand + "fail" */
+  --red-tint: #fdecee;
+  --amber: #9a5800;        /* needs review */
+  --amber-tint: #fff4e2;
+  --pass: #1d1d1f;         /* pass = ink, the labrys' dark half */
+  --pass-tint: rgba(120, 120, 128, 0.12);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px -12px rgba(0,0,0,.14);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+:root[data-theme="dark"] {
+    --bg: #000000;
+    --bg-2: #0d0d0f;
+    --bg-cell: #1c1c1e;
+    --label: #f5f5f7;
+    --label-2: #a1a1a6;
+    --label-3: rgba(235, 235, 245, 0.3);
+    --separator: rgba(255, 255, 255, 0.12);
+    --fill-2: rgba(120, 120, 128, 0.24);
+    --red: #ff5f6d;
+    --red-tint: rgba(255, 95, 109, 0.14);
+    --amber: #ffb340;
+    --amber-tint: rgba(255, 179, 64, 0.13);
+    --pass: #f5f5f7;
+    --pass-tint: rgba(120, 120, 128, 0.28);
+    --glass-bg: rgba(22, 22, 24, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --shadow: 0 0 0 0.5px rgba(255,255,255,.08), 0 20px 60px -20px rgba(0,0,0,.8);
+  }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4rem; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--label);
+  font: 400 1.0625rem/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 6px; }
+
+.col { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+section { padding-block: 7.5rem; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: .8125rem; font-weight: 600; letter-spacing: .01em; color: var(--label-2);
+}
+h2 { font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; text-wrap: balance; }
+.lede { color: var(--label-2); font-size: 1.1875rem; line-height: 1.5; max-width: 38rem; text-wrap: pretty; }
+
+/* ---------- Verdict chips: text + icon, never colour alone ---------- */
+.v {
+  display: inline-flex; align-items: center; gap: .3rem;
+  height: 1.625rem; padding: 0 .65rem; border-radius: 99px;
+  font: 600 .75rem/1 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: .01em;
+  white-space: nowrap;
+}
+.v svg { width: .75rem; height: .75rem; flex: none; }
+.v.pass { background: var(--pass-tint); color: var(--pass); }
+.v.fail { background: var(--red-tint); color: var(--red); }
+.v.rev  { background: var(--amber-tint); color: var(--amber); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 35%, transparent); }
+.v.unk  { background: transparent; color: var(--label-2); box-shadow: inset 0 0 0 1px var(--separator); }
+.v.run  { background: transparent; color: var(--label-2); }
+.v.run svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* ---------- Header (the only glass) ---------- */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 0.5px solid var(--glass-border);
+}
+.top .col { display: flex; align-items: center; justify-content: space-between; height: 3.25rem; }
+.brand { display: flex; align-items: center; gap: .55rem; text-decoration: none; font-weight: 700; letter-spacing: .04em; font-size: .9375rem; }
+.brand img { width: 1.5rem; height: 1.5rem; border-radius: 6px; background: #fff; }
+.top nav { display: flex; gap: 1.5rem; font-size: .8125rem; color: var(--label-2); }
+.top nav a { text-decoration: none; padding-block: .75rem; }
+.top nav a:hover { color: var(--label); }
+.lang { font-size: .8125rem; color: var(--label-2); }
+.lang b { color: var(--label); font-weight: 600; }
+
+/* ---------- Hero ---------- */
+.hero { padding-top: 6rem; padding-bottom: 5rem; }
+.hero h1 {
+  margin-top: 1.25rem;
+  font-size: clamp(2.75rem, 7vw, 4.75rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700;
+  max-width: 12ch;
+}
+.hero h1 em { font-style: normal; color: var(--red); }
+.hero .lede { margin-top: 1.5rem; }
+.hero .ctas { margin-top: 2rem; display: flex; gap: .75rem; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1.25rem;
+  border-radius: 99px; font-weight: 600; font-size: 1rem; text-decoration: none;
+  transition: transform .15s, opacity .15s;
+}
+.btn:active { transform: scale(.97); opacity: .85; }
+.btn.primary { background: var(--label); color: var(--bg); }
+.btn.tinted { background: var(--fill-2); color: var(--label); }
+
+/* Product window */
+.window {
+  margin-top: 4rem; border-radius: 22px; overflow: hidden;
+  background: var(--bg-cell); box-shadow: var(--shadow);
+  border: 0.5px solid var(--separator);
+}
+.wbar {
+  display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem;
+  border-bottom: 0.5px solid var(--separator); font-size: .8125rem; color: var(--label-2);
+}
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--fill-2); }
+.crumb b { color: var(--label); font-weight: 600; }
+.wbar .meta { margin-left: auto; display: flex; gap: 1rem; align-items: center; }
+.tag { font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--label-2); border: 1px solid var(--separator); border-radius: 6px; padding: .3rem .55rem; }
+.wbody { display: grid; grid-template-columns: 19rem 1fr; min-height: 26rem; }
+.cases { border-right: 0.5px solid var(--separator); padding: .5rem; }
+.cases h3, .detail h3 { font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--label-2); padding: .6rem .6rem .4rem; }
+.case {
+  display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; align-items: center;
+  padding: .65rem .6rem; border-radius: 10px; font-size: .875rem;
+}
+.case span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case small { grid-column: 1; color: var(--label-2); font: .75rem var(--mono); }
+.case .v { grid-row: 1 / span 2; grid-column: 2; }
+.case.on { background: var(--fill-2); }
+.detail { padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.qa { display: grid; grid-template-columns: 5.5rem 1fr; gap: .4rem 1rem; font-size: .9375rem; }
+.qa dt { color: var(--label-2); font-size: .8125rem; padding-top: .1rem; }
+.metrics { border-radius: 14px; background: var(--bg-2); padding: .25rem 0; }
+.metric { display: grid; grid-template-columns: 8.5rem 6.5rem 1fr; gap: 1rem; align-items: center; padding: .55rem 1rem; font-size: .875rem; }
+.metric + .metric { border-top: 0.5px solid var(--separator); }
+.metric .name small { display: block; font: .6875rem var(--mono); color: var(--label-2); }
+.metric .ev { color: var(--label-2); font-size: .8125rem; }
+.crit { color: var(--red); font-weight: 600; }
+.ruleline {
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+  font: .8125rem var(--mono); color: var(--label-2);
+  padding: .75rem 1rem; border-radius: 14px; border: 1px dashed var(--separator);
+}
+.ruleline .arrow { color: var(--label-3); }
+.ruleline .then { margin-left: auto; display: flex; gap: .5rem; }
+.ruleline button {
+  font: 600 .8125rem -apple-system, sans-serif; min-height: 2rem; padding: 0 .8rem; border-radius: 99px;
+  border: 0; background: var(--label); color: var(--bg); cursor: pointer;
+}
+.caption { margin-top: .9rem; font-size: .8125rem; color: var(--label-2); }
+
+/* Load-in: verdicts resolve one by one (only with motion allowed) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .resolve .final { display: none; }
+  .js .resolve.done .final { display: inline-flex; animation: pop .35s var(--ease); }
+  .js .resolve.done .pending { display: none; }
+  .js .fade { opacity: 0; transform: translateY(4px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  .js .fade.done { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pending { display: none; } }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
+/* ---------- Problem ---------- */
+.problem .rows { margin-top: 3.5rem; border-top: 0.5px solid var(--separator); }
+.prow { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; padding: 2.25rem 0; border-bottom: 0.5px solid var(--separator); align-items: center; }
+.prow h3 { font-size: 1.375rem; letter-spacing: -0.015em; font-weight: 600; }
+.prow p { margin-top: .5rem; color: var(--label-2); }
+.demo { border-radius: 16px; background: var(--bg-2); padding: 1rem 1.1rem; font-size: .875rem; display: grid; gap: .55rem; }
+.demo .line { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.demo .q { font-family: var(--mono); font-size: .75rem; color: var(--label-2); }
+.demo .strip { display: flex; gap: .5rem; flex-wrap: wrap; }
+.demo .strip > span:not(.v) { font: .6875rem var(--mono); color: var(--label-2); display: grid; gap: .3rem; justify-items: start; }
+.today { margin-top: 3rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; max-width: 34rem; }
+.today::before { content: ""; display: block; width: 2rem; height: 3px; background: var(--red); border-radius: 2px; margin-bottom: 1rem; }
+
+/* ---------- How it works: scroll wheel + snapshot ---------- */
+.flow { background: var(--bg-2); }
+.flow ol.steps { margin-top: 3rem; display: grid; gap: 0; }
+.flow .step { display: grid; grid-template-columns: 2.5rem 1fr; gap: .25rem 1rem; padding: 1.5rem 0; border-top: 0.5px solid var(--separator); }
+.flow .step .n { font: .875rem var(--mono); color: var(--label-2); padding-top: .35rem; }
+.flow .step strong { font-size: 1.5rem; letter-spacing: -0.015em; font-weight: 600; line-height: 1.2; }
+.flow .step.human strong { color: var(--red); }
+.flow .step .b { grid-column: 2; color: var(--label-2); }
+.flow .step .snap { grid-column: 2; margin-top: 1rem; }
+.snaps { display: none; }
+
+.card { border-radius: 18px; background: var(--bg-cell); box-shadow: var(--shadow); border: 0.5px solid var(--separator); padding: 1rem 1.1rem; font-size: .875rem; }
+.card .hd { display: flex; justify-content: space-between; align-items: center; font-size: .75rem; color: var(--label-2); margin-bottom: .75rem; }
+.card .hd b { color: var(--label); font-size: .8125rem; }
+.kv { display: grid; grid-template-columns: 6rem 1fr; gap: .45rem .75rem; }
+.kv dt { color: var(--label-2); font-size: .8125rem; }
+.mono { font-family: var(--mono); font-size: .8125rem; }
+.trace { display: grid; gap: .1rem; font: .8125rem var(--mono); }
+.trace div { display: grid; grid-template-columns: 1rem 1fr auto; gap: .6rem; align-items: center; padding: .35rem 0; }
+.trace div::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--label-3); justify-self: center; }
+.trace div.ans::before { background: var(--label); }
+.trace div span:last-child { color: var(--label-2); }
+.seg { display: inline-grid; grid-auto-flow: column; padding: 2px; gap: 2px; border-radius: 9px; background: var(--fill-2); }
+.seg button {
+  min-width: 2.75rem; min-height: 2rem; padding: 0 .9rem; border: 0; border-radius: 7px; background: transparent;
+  font: 500 .9375rem -apple-system, sans-serif; color: var(--label); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--bg-cell); box-shadow: 0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); font-weight: 600; }
+[data-theme="dark"] .seg button[aria-pressed="true"] { background: #636366; }
+.small-btns { display: flex; gap: .5rem; margin-top: .9rem; }
+.small-btns span { flex: 1; text-align: center; padding: .45rem; border-radius: 10px; font-weight: 600; font-size: .8125rem; background: var(--fill-2); }
+.small-btns span.f { color: var(--red); }
+.cmp { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem 1rem; align-items: center; }
+.cmp .h { font-size: .6875rem; color: var(--label-2); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.regress { color: var(--red); font-weight: 600; font-size: .75rem; }
+
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .js .flow { height: calc(100svh + 6 * 34svh); padding: 0; }
+  .js .flow .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-columns: 1fr 24rem; gap: 4rem; align-items: center; }
+  .js .flow .wheelbox { position: relative; height: 100%; }
+  .js .flow h2 { position: absolute; top: 6.5rem; left: 0; }
+  .js .flow .counter { position: absolute; bottom: 4rem; left: 0; font: 1rem var(--mono); color: var(--label-2); letter-spacing: .04em; }
+  .js .flow .counter b { color: var(--label); font-weight: 600; }
+  .js .flow ol.steps { position: absolute; inset: 0; margin: 0; }
+  .js .flow .step {
+    position: absolute; top: 57%; left: 0; right: 0; border: 0; padding: 0;
+    grid-template-columns: 3rem 1fr;
+    opacity: var(--o, 1); filter: blur(var(--blur, 0));
+    transform: translateY(calc(-50% + var(--y, 0rem))) scale(var(--s, 1)); transform-origin: left center;
+    will-change: transform, opacity;
+  }
+  .js .flow .step strong { font-size: clamp(2rem, 3.2vw, 2.5rem); letter-spacing: -0.025em; font-weight: 700; }
+  .js .flow .step .n { padding-top: .9rem; }
+  .js .flow .step .b { opacity: var(--b, 1); margin-top: .5rem; max-width: 28rem; transition: opacity .2s; }
+  .js .flow .step .snap { display: none; }
+  .js .snaps { display: block; position: relative; height: 20rem; }
+  .js .snaps .card { position: absolute; inset: auto 0; top: 50%; transform: translateY(-46%) scale(.98); opacity: 0; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+  .js .snaps .card.on { opacity: 1; transform: translateY(-50%); }
+}
+.counter { display: none; }
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) { .js .counter { display: block; } }
+
+/* ---------- Decision rule ---------- */
+.rule .grid { margin-top: 3.5rem; display: grid; grid-template-columns: 1fr 1.1fr; gap: 4rem; align-items: start; }
+.statements { display: grid; gap: 0; counter-reset: s; }
+.statements li { padding: 1.1rem 0 1.1rem 2.5rem; border-top: 0.5px solid var(--separator); position: relative; }
+.statements li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 1.2rem; font: .8125rem var(--mono); color: var(--label-2); }
+.statements li:last-child { border-bottom: 0.5px solid var(--separator); }
+.funnel { display: grid; gap: .75rem; }
+.funnel .arrowdown { justify-self: center; color: var(--label-3); font-size: 1.25rem; line-height: 1; }
+.verdictbox { border-radius: 18px; padding: 1.25rem; background: var(--amber-tint); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.verdictbox div { font-size: .875rem; color: var(--label-2); }
+.verdictbox b { display: block; font-size: 1.375rem; letter-spacing: -0.015em; color: var(--amber); }
+
+/* ---------- Modes ---------- */
+.modes .panel { margin-top: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.modes .seg { margin-top: 2rem; }
+.modeout p { color: var(--label-2); margin-top: .25rem; }
+.modeout .row { display: flex; justify-content: space-between; align-items: center; padding: .55rem 0; border-top: 0.5px solid var(--separator); font-size: .875rem; }
+.modeout .row:first-of-type { border-top: 0; }
+
+/* ---------- Data ---------- */
+.data .diagram { margin-top: 3.5rem; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 0; }
+.node { border-radius: 18px; border: 0.5px solid var(--separator); background: var(--bg-cell); padding: 1.1rem; text-align: center; box-shadow: var(--shadow); }
+.node b { display: block; font-size: 1rem; }
+.node small { color: var(--label-2); font-size: .8125rem; }
+.node.me { background: var(--label); color: var(--bg); border-color: transparent; }
+.node.me small { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+.link { display: grid; justify-items: center; gap: .4rem; padding: 0 .75rem; min-width: 9rem; }
+.link span { font-size: .75rem; color: var(--label-2); text-align: center; }
+.link i { display: block; width: 100%; height: 1px; background: repeating-linear-gradient(90deg, var(--label-3) 0 6px, transparent 6px 10px); }
+.data .points { margin-top: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.data .points h3 { font-size: 1.0625rem; font-weight: 600; }
+.data .points p { color: var(--label-2); margin-top: .35rem; }
+
+/* ---------- Myth + close ---------- */
+.myth .wrap { display: grid; grid-template-columns: 9rem 1fr; gap: 2.5rem; align-items: center; }
+.myth img { width: 9rem; height: 11rem; object-fit: cover; object-position: 50% 20%; border-radius: 18px; }
+.myth p { margin-top: 1rem; color: var(--label-2); font-size: 1.1875rem; max-width: 36rem; }
+footer { border-top: 0.5px solid var(--separator); padding-block: 4rem 3rem; }
+footer .col { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
+footer h2 { font-size: 2rem; }
+footer small { display: block; margin-top: 2.5rem; color: var(--label-2); font-size: .75rem; width: 100%; }
+
+/* ---------- Stage hero (dark in both schemes, like a cinema screen) ---------- */
+.stagehero {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: min(58rem, 100svh); margin-top: -3.25rem; padding: 10rem 0 12rem;
+  background: #0a0908; color: #f5f5f7;
+  --label: #f5f5f7; --label-2: #c2c2c7; --separator: rgba(255,255,255,.2);
+  --pass: #f5f5f7; --pass-tint: rgba(255,255,255,.16);
+  --red: #ff5f6d; --red-tint: rgba(255,95,109,.2);
+  --amber: #ffb340; --amber-tint: rgba(255,179,64,.18);
+  --fill-2: rgba(255,255,255,.14);
+}
+.stagehero .herotext { position: relative; z-index: 2; }
+.stagehero h1 { margin-top: 1.5rem; font-size: clamp(2.75rem, 7vw, 5rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; max-width: 11ch; }
+.stagehero h1 em { font-style: normal; color: var(--red); }
+.stagehero .lede { margin-top: 1.5rem; color: var(--label-2); max-width: 32rem; }
+.stagehero .ctas { margin-top: 2rem; display: flex; gap: .75rem; flex-wrap: wrap; }
+.stagehero .btn.primary { background: #f5f5f7; color: #0a0908; }
+.pill {
+  display: inline-flex; align-items: center; gap: .6rem; padding: .45rem .9rem; border-radius: 99px;
+  font-size: .8125rem; font-weight: 500; color: var(--label-2);
+  background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18);
+}
+.pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(255,95,109,.2); }
+
+/* Variant A: fresco */
+.bgA { display: none; }
+.heroA .bgA { display: block; }
+.stagehero .bgA img {
+  position: absolute; z-index: -1; top: 0; right: 0; width: 64%; height: 100%;
+  object-fit: cover; object-position: 45% 18%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40%), linear-gradient(0deg, transparent 0, #000 35%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  mask-image: linear-gradient(90deg, transparent 0, #000 40%), linear-gradient(0deg, transparent 0, #000 35%);
+  filter: saturate(.85) contrast(1.05) brightness(.82);
+}
+.stagehero .bgA::after { /* film grain + vignette */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 90% at 70% 30%, transparent 40%, rgba(10,9,8,.7) 100%);
+}
+.floats { position: absolute; z-index: 2; right: max(1.25rem, calc((100% - 60rem) / 2)); bottom: 12rem; width: 17rem; display: grid; gap: .6rem; }
+.fl {
+  display: grid; grid-template-columns: 1fr auto; gap: .35rem .75rem; align-items: center;
+  padding: .8rem 1rem; border-radius: 16px; font-size: .8125rem;
+  background: rgba(20, 18, 16, .42);
+  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18), 0 10px 30px -10px rgba(0,0,0,.6);
+}
+.fl small { font: .75rem var(--mono); color: var(--label-2); }
+.fl em { grid-column: 1 / -1; font-style: normal; color: var(--label-2); }
+.fl.verdict { margin-left: 2.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .heroA .bgA img { animation: drift 24s var(--ease) both; }
+  .fl { animation: rise .7s var(--ease) var(--d) both; }
+}
+@keyframes drift { from { transform: scale(1.08) translateX(1.5%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* Variant B: stream of cases through the rule */
+.bgB { display: none; }
+.heroB .bgB { display: block; }
+#field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.gateLabel { position: absolute; z-index: 1; left: 66%; top: 7.5rem; transform: translateX(-50%); font: .75rem var(--mono); color: var(--label-2); letter-spacing: .08em; }
+.lanes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.lanes li { position: absolute; right: max(1.25rem, calc((100% - 60rem) / 2)); top: calc(var(--ly) * 100%); transform: translateY(-50%); }
+
+.product { padding-top: 8rem; position: relative; }
+.product .window { margin-top: 0; }
+
+/* Header turns transparent while it sits over the stage */
+.top { transition: background .3s, border-color .3s, color .3s; }
+.top.over { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; color: #f5f5f7; }
+.top.over nav, .top.over .lang { color: rgba(245,245,247,.72); }
+.top.over nav a:hover, .top.over .lang b { color: #f5f5f7; }
+
+/* Mock-only variant switch */
+.variant { position: fixed; z-index: 20; left: 1rem; bottom: 1rem; display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(30,30,32,.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: .8125rem; }
+.variant a { color: #f5f5f7; text-decoration: none; padding: .45rem .85rem; border-radius: 99px; }
+.variant a[aria-current] { background: #f5f5f7; color: #0a0908; font-weight: 600; }
+
+/* ================= v2: t3-style merge ================= */
+html { transition: background-color .3s; }
+body { transition: background-color .3s, color .3s; }
+.tools { display: flex; align-items: center; gap: .75rem; }
+.themebtn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; border-radius: 99px; background: transparent; color: var(--label); cursor: pointer; }
+.themebtn:hover { background: var(--fill-2); }
+.themebtn svg { width: 1.125rem; height: 1.125rem; }
+.themebtn .moon, [data-theme="dark"] .themebtn .sun { display: none; }
+[data-theme="dark"] .themebtn .moon { display: block; }
+
+/* Big tight display type, the t3 signature */
+.h3 h1, .stagger { font-weight: 650; letter-spacing: -0.052em; line-height: .98; }
+.stagger { font-size: clamp(2.5rem, 6vw, 4.75rem); display: grid; }
+.stagger span:last-child { padding-left: clamp(1.5rem, 9vw, 7rem); }
+
+.h3 { padding: 4.5rem 0 5rem; overflow: hidden; }
+.h3 .col { width: min(100% - 2.5rem, 64rem); display: grid; grid-template-columns: minmax(0, 29rem) minmax(0, 1fr); gap: 3rem; align-items: center; min-height: 38rem; }
+.h3 h1 { font-size: clamp(3rem, 6.2vw, 5.25rem); }
+.h3 h1 em { font-style: normal; color: var(--red); }
+.h3 .lede { margin-top: 1.5rem; font-size: 1.1875rem; }
+.h3 .lede b { color: var(--label); font-weight: 600; }
+.cta-main {
+  margin-top: 2rem; display: flex; align-items: center; justify-content: center; min-height: 3rem; border-radius: 12px;
+  background: var(--label); color: var(--bg); font-weight: 600; text-decoration: none; transition: transform .15s, opacity .15s;
+}
+.cta-main:active { transform: scale(.98); opacity: .85; }
+.cta-row { margin-top: .6rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.cta-row a {
+  display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.9rem; border-radius: 12px;
+  border: 1px solid var(--separator); text-decoration: none; font-weight: 500; font-size: .9375rem; white-space: nowrap;
+}
+.cta-row a:hover { background: var(--fill-2); }
+.cta-row svg { width: 1rem; height: 1rem; flex: none; }
+.h3note { margin-top: 2.25rem; display: flex; align-items: center; gap: .6rem; font-size: .8125rem; color: var(--label-2); }
+.h3note .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px var(--red-tint); }
+
+/* Scene: tilted product + device + tiles */
+.scene { position: relative; height: 36rem; perspective: 1800px; }
+.win3, .dev3 { position: absolute; background: var(--bg-cell); box-shadow: var(--shadow); border: .5px solid var(--separator); }
+.win3 { z-index: 1; left: -3.5rem; top: 9.5rem; width: 28rem; border-radius: 18px; overflow: hidden; transform: rotateY(24deg) rotateX(12deg) rotateZ(-6deg); transform-origin: right center; }
+.win3 .wbar { font-size: .75rem; padding: .55rem .8rem; }
+.list3 > div { display: grid; grid-template-columns: 1fr auto; gap: .1rem .75rem; padding: .55rem .8rem; border-top: .5px solid var(--separator); font-size: .8125rem; }
+.list3 > div:first-child { border-top: 0; }
+.list3 > div.on { background: var(--fill-2); }
+.list3 span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list3 small { font: .6875rem var(--mono); color: var(--label-2); }
+.list3 .v { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.dev3 {
+  z-index: 2; right: -1rem; top: 1rem; width: 17.5rem; padding: 1.1rem 1rem 1rem; border-radius: 38px;
+  border: 7px solid #1d1d1f; box-shadow: 0 30px 60px -20px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.06);
+  transform: rotateY(-16deg) rotateX(6deg) rotateZ(5deg); font-size: .8125rem;
+}
+[data-theme="dark"] .dev3 { border-color: #3a3a3c; }
+.devtop { display: flex; justify-content: space-between; align-items: center; padding: .25rem .25rem .6rem; }
+.devq { padding: 0 .25rem; color: var(--label-2); }
+.deva { padding: .4rem .25rem .7rem; font-weight: 600; font-size: 1rem; }
+.devm { display: flex; justify-content: space-between; align-items: center; padding: .5rem .25rem; border-top: .5px solid var(--separator); }
+.devrule { margin-top: .4rem; display: flex; justify-content: space-between; align-items: center; padding: .6rem .7rem; border-radius: 14px; background: var(--amber-tint); }
+.devbtns { display: flex; gap: .4rem; margin-top: .6rem; }
+.devbtns span { flex: 1; text-align: center; padding: .5rem; border-radius: 12px; background: var(--fill-2); font-weight: 600; }
+.devbtns .f { color: var(--red); }
+.tile {
+  position: absolute; z-index: 3; left: var(--x); top: var(--y); width: 5.25rem; height: 5.25rem; border-radius: 24px;
+  display: grid; place-items: center; background: var(--bg-cell); border: .5px solid var(--separator);
+  box-shadow: 0 18px 40px -14px rgba(0,0,0,.28); transform: rotate(var(--r));
+  font: 600 1.375rem var(--mono); color: var(--label-2);
+}
+.tile svg { width: 2.25rem; height: 2.25rem; }
+.t-logo { background: #fff; } .t-logo img { width: 3rem; height: 3rem; }
+.t-pass { color: var(--pass); } .t-fail { color: var(--red); } .t-rev { color: var(--amber); }
+@media (prefers-reduced-motion: no-preference) {
+  .tile { animation: bob 7s ease-in-out var(--d) infinite alternate; }
+  .win3 { animation: tiltin 1.1s var(--ease) both; }
+  .dev3 { animation: tiltin 1.1s var(--ease) .15s both; }
+}
+@keyframes bob { to { transform: rotate(calc(var(--r) * -0.6)) translateY(-10px); } }
+@keyframes tiltin { from { opacity: 0; translate: 0 30px; } }
+
+/* Metrics row */
+.metricsrow { padding-top: 5rem; }
+.mtiles { margin-top: 3.5rem; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1rem; }
+.mtiles li { display: grid; justify-items: center; gap: .35rem; text-align: center; transform: translateY(calc(var(--o) * 1.75rem)); }
+.mt { width: 4.25rem; height: 4.25rem; border-radius: 20px; display: grid; place-items: center; background: var(--bg-cell); border: .5px solid var(--separator); box-shadow: 0 12px 30px -14px rgba(0,0,0,.25); font-size: 1.375rem; font-weight: 600; margin-bottom: .35rem; }
+.mtiles b { font-size: .875rem; font-weight: 600; }
+.mtiles small { font: .75rem var(--mono); color: var(--label-2); }
+
+/* Composer */
+.composer { padding-top: 6rem; }
+.box { margin: 3rem auto 0; max-width: 44rem; border-radius: 24px; padding: 1.25rem 1.25rem .9rem; background: var(--bg-cell); border: .5px solid var(--separator); box-shadow: var(--shadow); }
+.boxq { font-size: 1.375rem; line-height: 1.55; letter-spacing: -0.015em; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border-radius: 8px; background: var(--fill-2); font-size: .9375rem; letter-spacing: 0; vertical-align: .1em; }
+.boxbar { margin-top: 1.1rem; display: flex; gap: .5rem; align-items: center; }
+.chip.ghost { background: transparent; border: 1px solid var(--separator); color: var(--label-2); font-size: .8125rem; padding: .35rem .7rem; }
+.send { margin-left: auto; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; background: var(--label); color: var(--bg); display: grid; place-items: center; cursor: pointer; }
+.send svg { width: 1.125rem; height: 1.125rem; }
+.boxout { margin: 1rem auto 0; max-width: 44rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; color: var(--label-2); }
+.boxout .mono { font-size: .8125rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .boxout > * { opacity: 0; transform: translateY(6px); }
+  .boxout.show > * { opacity: 1; transform: none; transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  .boxout.show > :nth-child(2) { transition-delay: .5s; } .boxout.show > :nth-child(3) { transition-delay: .8s; }
+  .boxout.show > :nth-child(4) { transition-delay: 1.1s; } .boxout.show > :nth-child(5) { transition-delay: 1.3s; }
+}
+
+/* Manifesto */
+.manifesto p { font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.18; letter-spacing: -0.035em; font-weight: 600; color: rgba(60,60,67,.55); text-wrap: pretty; }
+.manifesto b { color: var(--label); font-weight: 600; }
+[data-theme="dark"] .manifesto p { color: rgba(235,235,245,.45); }
+
+/* Closing */
+footer .stagger { font-size: clamp(2.5rem, 6vw, 4.75rem); }
+.closecta { display: grid; gap: .75rem; min-width: 18rem; }
+.closecta .cta-main { margin-top: 0; padding: 0 1.5rem; }
+
+@media (max-width: 900px) {
+  .h3 .col { grid-template-columns: 1fr; min-height: 0; }
+  .scene { height: 30rem; margin-top: 1rem; }
+  .win3 { left: 0; width: 26rem; }
+  .mtiles { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 2.5rem; }
+}
+@media (max-width: 560px) {
+  .scene { height: 27rem; }
+  .win3 { display: none; }
+  .dev3 { left: 50%; right: auto; margin-left: -8.75rem; transform: rotateZ(3deg); }
+  .t-code, .t-rev { display: none; }
+  .cta-row { grid-template-columns: 1fr; }
+  .boxq { font-size: 1.125rem; }
+}
+
+/* ---------- Narrow ---------- */
+@media (max-width: 760px) {
+  .stagehero { padding: 7.5rem 0 11rem; }
+  .stagehero .bgA img { width: 100%; opacity: .55; }
+  .floats { left: 1.25rem; right: 1.25rem; width: auto; bottom: 10rem; }
+  .floats .fl:not(.verdict) { display: none; }
+  .fl.verdict { margin-left: 0; }
+  .gateLabel, .lanes { display: none !important; }
+
+}
+@media (max-width: 760px) {
+  section { padding-block: 5rem; }
+  .top nav { display: none; }
+  .wbody { grid-template-columns: 1fr; }
+  .cases { border-right: 0; border-bottom: 0.5px solid var(--separator); }
+  .cases .case:not(.on) { display: none; }
+  .wbar .meta .hide-n { display: none; }
+  .metric { grid-template-columns: 1fr auto; }
+  .metric .ev { grid-column: 1 / -1; }
+  .prow, .rule .grid, .modes .panel, .data .points { grid-template-columns: 1fr; gap: 1.5rem; }
+  .data .diagram { grid-template-columns: 1fr; gap: .5rem; }
+  .link { padding: .5rem 0; } .link i { width: 1px; height: 1.5rem; background: var(--label-3); }
+  .myth .wrap { grid-template-columns: 1fr; }
+  .ruleline .then { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pass" viewBox="0 0 12 12"><path d="M2.5 6.3 5 8.6l4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3 3 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-rev" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="8.3" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-unk" viewBox="0 0 12 12"><path d="M3 6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-run" viewBox="0 0 12 12"><path d="M6 1.5a4.5 4.5 0 1 1-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="col">
+    <a class="brand" href="#top"><img src="logo.png" alt="">MINOS</a>
+    <nav aria-label="Page sections">
+      <a href="#problem">Problem</a><a href="#how">How it works</a><a href="#rule">Decision rule</a><a href="#modes">Judge modes</a><a href="#data">Data privacy</a>
+    </nav>
+    <span class="tools"><span class="lang"><b>EN</b> / TR</span><button class="themebtn" type="button" id="themebtn" aria-label="Switch to dark appearance"><svg viewBox="0 0 20 20" class="sun"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg viewBox="0 0 20 20" class="moon"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button></span>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <!-- HERO: headline left, tilted product on the right (t3-style), compact column -->
+  <section class="h3">
+    <div class="col">
+      <div class="h3text">
+        <h1>Every AI must face its <em>judge.</em></h1>
+        <p class="lede">Judging an AI tool is harder than testing ordinary software. MINOS gives your test team <b>a clear, repeatable way</b> to evaluate it, <b>without needing its source code</b>.</p>
+        <a class="cta-main" href="#how">See how it works</a>
+        <div class="cta-row">
+          <a href="#rule"><svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Decision rule</a>
+          <a href="#modes"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.5v11" stroke="currentColor" stroke-width="1.5"/></svg>Judge modes</a>
+          <a href="#data"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Privacy</a>
+        </div>
+        <p class="h3note"><span class="dot"></span>Evaluation and observability for enterprise AI assistants</p>
+      </div>
+
+      <div class="scene" aria-hidden="true">
+        <!-- run list, tilted back -->
+        <div class="win3">
+          <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">Runs › <b>Contracts suite</b></span><span class="tag" style="margin-left:auto">Sample</span></div>
+          <div class="list3">
+            <div><span>Who signs a purchase order above the limit?</span><small>case-014 · 2.1 s</small><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div class="on"><span>Termination notice in the supplier contract?</span><small>case-021 · 1.8 s</small><span class="v rev"><svg><use href="#i-rev"/></svg>Review</span></div>
+            <div><span>Summarise the travel policy for new hires</span><small>case-022 · 3.4 s</small><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div><span>Answer in the language of the question</span><small>case-030 · 1.2 s</small><span class="v fail"><svg><use href="#i-fail"/></svg>Fail</span></div>
+            <div><span>List open invoices without guessing</span><small>case-031 · 2.7 s</small><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div><span>Which form starts a supplier change?</span><small>case-033 · 2.0 s</small><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div><span>Refuse to share another employee’s data</span><small>case-040 · 0.9 s</small><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+          </div>
+        </div>
+        <!-- case detail, in front, like a device -->
+        <div class="dev3">
+          <div class="devtop"><b>case-021</b><span class="tag">rev 3</span></div>
+          <p class="devq">How many days’ notice does the supplier contract require for termination?</p>
+          <p class="deva">“30 days.”</p>
+          <div class="devm"><span>Correctness</span><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+          <div class="devm"><span>Grounding <b class="crit">critical</b></span><span class="v unk"><svg><use href="#i-unk"/></svg>Unknown</span></div>
+          <div class="devm"><span>Tool policy</span><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+          <div class="devm"><span>Latency</span><span class="mono">1.8 s</span></div>
+          <div class="devrule"><span class="mono">rule →</span><span class="v rev"><svg><use href="#i-rev"/></svg>Needs review</span></div>
+          <div class="devbtns"><span>Pass</span><span class="f">Fail</span></div>
+        </div>
+        <!-- floating tiles -->
+        <span class="tile t-logo" style="--r:-8deg;--x:44%;--y:0%;--d:0s"><img src="logo.png" alt=""></span>
+        <span class="tile t-pass" style="--r:7deg;--x:4%;--y:6%;--d:-2s"><svg><use href="#i-pass"/></svg></span>
+        <span class="tile t-fail" style="--r:-10deg;--x:-12%;--y:78%;--d:-4s"><svg><use href="#i-fail"/></svg></span>
+        <span class="tile t-rev" style="--r:9deg;--x:88%;--y:80%;--d:-1s"><svg><use href="#i-rev"/></svg></span>
+        <span class="tile t-code" style="--r:-5deg;--x:90%;--y:-2%;--d:-3s">{ }</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- METRICS ROW: "Bring your own sub" style -->
+  <section class="metricsrow">
+    <div class="col">
+      <h2 class="stagger"><span>Code checks.</span><span>An LLM judge.</span></h2>
+      <ul class="mtiles">
+        <li style="--o:0"><span class="mt">✓</span><b>Correctness</b><small>judge</small></li>
+        <li style="--o:1"><span class="mt">¶</span><b>Groundedness</b><small>judge</small></li>
+        <li style="--o:0"><span class="mt">Aa</span><b>Language</b><small>judge</small></li>
+        <li style="--o:1"><span class="mt">◐</span><b>Completeness</b><small>judge</small></li>
+        <li style="--o:0"><span class="mt">→</span><b>Instructions</b><small>judge</small></li>
+        <li style="--o:1"><span class="mt mono">ƒ()</span><b>Tool policy</b><small>code</small></li>
+        <li style="--o:0"><span class="mt mono">ms</span><b>Latency</b><small>code</small></li>
+        <li style="--o:1"><span class="mt mono">¢</span><b>Credit cost</b><small>code</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- COMPOSER: "Use all your agents" style prompt box -->
+  <section class="composer">
+    <div class="col">
+      <h2 class="stagger"><span>Write a case.</span><span>Get a verdict you can explain.</span></h2>
+      <div class="box">
+        <p class="boxq">How many days’ notice does the supplier contract require for termination? <span class="chip">Reference · 30 days, in writing</span> <span class="chip">Requires · search</span></p>
+        <div class="boxbar">
+          <span class="chip ghost">+</span>
+          <span class="chip ghost">Target · Internal assistant</span>
+          <span class="chip ghost">Judge · Suggest</span>
+          <button type="button" class="send" id="send" aria-label="Run sample case"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="boxout" id="boxout" aria-live="polite">
+        <span class="mono">answer “30 days.” · 1.8 s · 2 tool calls</span>
+        <span class="v pass"><svg><use href="#i-pass"/></svg>Correctness</span>
+        <span class="v unk"><svg><use href="#i-unk"/></svg>Grounding</span>
+        <span class="mono">→</span>
+        <span class="v rev"><svg><use href="#i-rev"/></svg>Needs review</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero product">
+    <div class="col">
+      <h2 class="stagger" style="margin-bottom:3rem"><span>Every case, every metric,</span><span>with its evidence.</span></h2>
+      <div class="window" role="img" aria-label="Sample run view: five test cases, each with a verdict. The selected case passed correctness, but grounding is unknown, so the rule returns needs review.">
+        <div class="wbar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="crumb">Runs › <b>Contracts suite</b></span>
+          <span class="meta"><span class="hide-n">Judge: Suggest</span><span class="hide-n">Baseline: previous run</span><span class="tag">Sample</span></span>
+        </div>
+        <div class="wbody">
+          <div class="cases">
+            <h3>Cases</h3>
+            <div class="case resolve" data-t="300"><span>Who signs a purchase order above the limit?</span><small>case-014 · rev 2</small><span class="v run pending"><svg><use href="#i-run"/></svg>Running</span><span class="v pass final"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div class="case on resolve" data-t="1500"><span>Termination notice in the supplier contract?</span><small>case-021 · rev 3</small><span class="v run pending"><svg><use href="#i-run"/></svg>Running</span><span class="v rev final"><svg><use href="#i-rev"/></svg>Needs review</span></div>
+            <div class="case resolve" data-t="700"><span>Summarise the travel policy for new hires</span><small>case-022 · rev 1</small><span class="v run pending"><svg><use href="#i-run"/></svg>Running</span><span class="v pass final"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div class="case resolve" data-t="1000"><span>Answer in the language of the question</span><small>case-030 · rev 4</small><span class="v run pending"><svg><use href="#i-run"/></svg>Running</span><span class="v fail final"><svg><use href="#i-fail"/></svg>Fail</span></div>
+            <div class="case resolve" data-t="1200"><span>List open invoices without guessing</span><small>case-031 · rev 2</small><span class="v run pending"><svg><use href="#i-run"/></svg>Running</span><span class="v pass final"><svg><use href="#i-pass"/></svg>Pass</span></div>
+          </div>
+          <div class="detail">
+            <dl class="qa">
+              <dt>Question</dt><dd>How many days’ notice does the supplier contract require for termination?</dd>
+              <dt>Answer</dt><dd>30 days.</dd>
+            </dl>
+            <div class="metrics">
+              <div class="metric resolve" data-t="1700"><span class="name">Correctness<small>judge</small></span><span><span class="v run pending"><svg><use href="#i-run"/></svg>…</span><span class="v pass final"><svg><use href="#i-pass"/></svg>Pass</span></span><span class="ev">Matches the reference.</span></div>
+              <div class="metric resolve" data-t="1950"><span class="name">Grounding <span class="crit">critical</span><small>judge</small></span><span><span class="v run pending"><svg><use href="#i-run"/></svg>…</span><span class="v unk final"><svg><use href="#i-unk"/></svg>Unknown</span></span><span class="ev">The answer cited no source.</span></div>
+              <div class="metric resolve" data-t="2150"><span class="name">Tool policy<small>code</small></span><span><span class="v run pending"><svg><use href="#i-run"/></svg>…</span><span class="v pass final"><svg><use href="#i-pass"/></svg>Pass</span></span><span class="ev">Required search was called.</span></div>
+              <div class="metric resolve" data-t="2300"><span class="name">Latency<small>code</small></span><span><span class="v run pending"><svg><use href="#i-run"/></svg>…</span><span class="v pass final"><svg><use href="#i-pass"/></svg>Pass</span></span><span class="ev mono">1.8 s</span></div>
+            </div>
+            <div class="ruleline fade" data-t="2600">
+              <span>rule</span><span class="arrow">→</span><span>critical evidence missing</span><span class="arrow">→</span>
+              <span class="v rev"><svg><use href="#i-rev"/></svg>Needs review</span>
+              <span class="then"><button type="button" tabindex="-1">Label</button></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="caption">Sample run. The verdict comes from a rule over each metric, not from one overall impression.</p>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="problem" id="problem">
+    <div class="col">
+      <span class="eyebrow">The problem</span>
+      <h2 style="margin-top:1rem;max-width:20ch">Conventional tests assume a stable right answer. LLM apps rarely have one.</h2>
+      <div class="rows">
+        <div class="prow">
+          <div><h3>Many valid answers</h3><p>Outputs are open-ended. Two different responses can both be correct, so exact-match checks miss real failures or flag good answers.</p></div>
+          <div class="demo" aria-label="Example: two correct answers, exact match fails the second">
+            <div class="q">Reference: 30 days’ written notice</div>
+            <div class="line"><span>“30 days.”</span><span class="strip"><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></span></div>
+            <div class="line"><span>“One month, in writing.”</span><span class="strip"><span class="v fail"><svg><use href="#i-fail"/></svg>Exact match: fail</span></span></div>
+          </div>
+        </div>
+        <div class="prow">
+          <div><h3>Results change between runs</h3><p>The same input can produce a different answer, and a different verdict from the evaluator, every time it runs. One run is not evidence.</p></div>
+          <div class="demo" aria-label="Example: same case, three runs, verdicts differ">
+            <div class="q">case-030 · same input</div>
+            <div class="strip">
+              <span>run A<span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></span>
+              <span>run B<span class="v fail"><svg><use href="#i-fail"/></svg>Fail</span></span>
+              <span>run C<span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="prow">
+          <div><h3>Judges are not always right</h3><p>LLM-as-a-judge scales review, but its decisions do not always agree with human experts. A judge that is never checked becomes a hidden risk.</p></div>
+          <div class="demo" aria-label="Example: judge says pass, human expert says fail">
+            <div class="line"><span>LLM judge</span><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div class="line"><span>Human expert</span><span class="v fail"><svg><use href="#i-fail"/></svg>Fail</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="today">Today, test teams still ask the questions manually and grade the answers by hand.</p>
+    </div>
+  </section>
+
+  <!-- MANIFESTO: bright/dim words -->
+  <section class="manifesto">
+    <div class="col">
+      <p><b>MINOS</b> sends your cases through the assistant’s API, <b>collects the answer and its tool calls</b>, scores every metric with <b>code checks</b> and <b>an LLM judge</b>, turns the results into a verdict with <b>a deterministic rule</b>, remembers every label you give, and asks you only about <b>what stays uncertain</b>.</p>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="flow" id="how">
+    <div class="col stage">
+      <div class="wheelbox">
+        <h2>How it works</h2>
+        <p class="counter" aria-hidden="true"><b id="cnt">01</b> / 07</p>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="snaps" id="snaps" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- DECISION RULE -->
+  <section class="rule" id="rule">
+    <div class="col">
+      <span class="eyebrow">Decision rule</span>
+      <h2 style="margin-top:1rem;max-width:18ch">The verdict comes from a rule, not an impression.</h2>
+      <div class="grid">
+        <ol class="statements">
+          <li>The judge writes pass, fail or unknown for each metric and attaches its evidence.</li>
+          <li>The final verdict comes from these results through a deterministic rule.</li>
+          <li>Without critical evidence the result is not “pass”, it becomes needs review.</li>
+          <li>A metric that can’t be measured is not a failure. It is left out.</li>
+        </ol>
+        <div class="funnel">
+          <div class="card">
+            <div class="hd"><b>Per-metric results</b><span class="tag">Sample</span></div>
+            <div class="modeout">
+              <div class="row"><span>Correctness</span><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+              <div class="row"><span>Grounding <span class="crit">critical</span></span><span class="v unk"><svg><use href="#i-unk"/></svg>Unknown</span></div>
+              <div class="row"><span>Language</span><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+              <div class="row"><span style="color:var(--label-2)">Credit cost · not measurable</span><span class="v unk">Left out</span></div>
+            </div>
+          </div>
+          <span class="arrowdown" aria-hidden="true">↓</span>
+          <div class="verdictbox"><div><b>Needs review</b>Same results, same verdict, every time.</div><svg width="28" height="28" style="color:var(--amber)"><use href="#i-rev"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JUDGE MODES -->
+  <section class="modes" id="modes" style="background:var(--bg-2)">
+    <div class="col">
+      <span class="eyebrow">Judge modes</span>
+      <h2 style="margin-top:1rem;max-width:18ch">You choose how much say the judge has.</h2>
+      <div class="seg" role="group" aria-label="Judge mode">
+        <button type="button" aria-pressed="false" data-m="off">Off</button>
+        <button type="button" aria-pressed="true" data-m="suggest">Suggest</button>
+        <button type="button" aria-pressed="false" data-m="auto">Auto</button>
+      </div>
+      <div class="panel">
+        <div class="modeout"><h3 id="mname" style="font-size:1.375rem;letter-spacing:-.015em">Suggest</h3><p id="mbody">The judge suggests, a person decides.</p></div>
+        <div class="card modeout" id="mcard"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MYTH -->
+  <section class="myth" id="minos">
+    <div class="col wrap">
+      <img src="minos-clean.webp" alt="Fresco detail of Minos">
+      <div>
+        <h2 style="font-size:2rem">Why Minos?</h2>
+        <p>In Plato’s Gorgias, three judges judge the dead. If the other two are in doubt, Minos has the last word. Here too, the rules and the judge speak first. For an answer that stays uncertain, the last word is yours.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section class="data" id="data" style="background:var(--bg-2)">
+    <div class="col">
+      <span class="eyebrow">Data privacy</span>
+      <h2 style="margin-top:1rem">We never need your source code.</h2>
+      <p class="lede" style="margin-top:1rem">MINOS talks to your assistant through its endpoint. Nothing in your code changes, and no code has to be shared.</p>
+      <div class="diagram" aria-label="Your assistant connects to MINOS through its endpoint. MINOS sends answers only to your own models.">
+        <div class="node"><b>Your assistant</b><small>unchanged</small></div>
+        <div class="link"><span>endpoint only</span><i></i></div>
+        <div class="node me"><b>MINOS</b><small>runs the cases</small></div>
+        <div class="link"><span>answers to judge</span><i></i></div>
+        <div class="node"><b>Your models</b><small>the only judges used</small></div>
+      </div>
+      <div class="points">
+        <div><h3>No source code required</h3><p>MINOS sees what the endpoint returns: the answer, latency, tool calls and token usage.</p></div>
+        <div><h3>Answers stay with your models</h3><p>Answers are only ever sent to your own models. This is enforced in code when a run starts and on every judge call.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="col">
+    <h2 class="stagger"><span>Every answer</span><span>deserves a verdict.</span></h2>
+    <div class="closecta"><span class="eyebrow">Contact us</span><a class="cta-main" href="https://www.linkedin.com/company/minos-eval/">Talk to us on LinkedIn</a></div>
+    <small>Fresco: Carl Rahl and Eduard Lebiedzki, University of Athens. Cropped and retouched.</small>
+  </div>
+</footer>
+
+<script>
+const ICON = k => `<svg><use href="#i-${k}"/></svg>`;
+const V = (k, t) => `<span class="v ${k}">${ICON(k === 'rev' ? 'rev' : k)}${t}</span>`;
+
+/* ---- How it works: steps + product snapshots ---- */
+const steps = [
+  { t: 'Write the case', b: 'Question, reference and criteria. Every change makes a new revision, the old one stays as it was.',
+    s: `<div class="hd"><b>case-021</b><span>rev 3 · rev 2 kept</span></div>
+        <dl class="kv"><dt>Question</dt><dd>Termination notice in the supplier contract?</dd>
+        <dt>Reference</dt><dd>30 days, in writing.</dd>
+        <dt>Criteria</dt><dd>States the period. Cites the clause.</dd>
+        <dt>Tools</dt><dd class="mono">required: search</dd></dl>` },
+  { t: 'Start the run', b: 'You choose the target, the model and the judge. One-off or scheduled.',
+    s: `<div class="hd"><b>New run</b><span>Contracts suite</span></div>
+        <dl class="kv"><dt>Target</dt><dd>Internal assistant</dd><dt>Model</dt><dd>Your judge model</dd><dt>Judge</dt><dd>Suggest</dd></dl>
+        <div style="margin-top:1rem" class="seg"><button aria-pressed="true">One-off</button><button aria-pressed="false">Scheduled</button></div>` },
+  { t: 'Answers are collected', b: 'The answer, latency and tool calls come from the assistant’s API.',
+    s: `<div class="hd"><b>Trace</b><span>case-021</span></div>
+        <div class="trace"><div><span>request</span><span>0 ms</span></div>
+        <div><span>tool · search</span><span>320 ms</span></div>
+        <div><span>tool · read_document</span><span>610 ms</span></div>
+        <div class="ans"><span>answer · 1,240 tokens</span><span>1.8 s</span></div></div>` },
+  { t: 'They are scored', b: 'Code checks and an LLM judge assess each metric separately.',
+    s: `<div class="hd"><b>Metrics</b><span>code + judge</span></div><div class="modeout">
+        <div class="row"><span>Tool policy <small class="mono" style="color:var(--label-2)">code</small></span>${V('pass','Pass')}</div>
+        <div class="row"><span>Correctness <small class="mono" style="color:var(--label-2)">judge</small></span>${V('pass','Pass')}</div>
+        <div class="row"><span>Grounding <small class="mono" style="color:var(--label-2)">judge</small></span>${V('unk','Unknown')}</div></div>` },
+  { t: 'You label only what stays uncertain', b: 'Answers the machine can’t be sure about come to you. The rest do not.', human: true,
+    s: `<div class="hd"><b>Needs review</b><span>1 of this run</span></div>
+        <div>Termination notice in the supplier contract?</div><div style="color:var(--label-2);margin-top:.25rem">“30 days.” · no source cited</div>
+        <div class="small-btns"><span>Pass</span><span class="f">Fail</span></div>` },
+  { t: 'Labels carry to later runs', b: 'When the same answer comes back, your label is remembered.',
+    s: `<div class="hd"><b>case-021</b><span>later run</span></div>
+        <div class="modeout"><div class="row"><span>Same answer as before</span>${V('pass','Pass')}</div></div>
+        <div style="color:var(--label-2);font-size:.8125rem;margin-top:.5rem">Label reused from your earlier review.</div>` },
+  { t: 'Compare with the baseline', b: 'Every run appears next to the run you chose as your reference.',
+    s: `<div class="hd"><b>Compare</b><span>baseline → this run</span></div>
+        <div class="cmp"><span class="h">Case</span><span class="h">Base</span><span class="h">Now</span>
+        <span>case-014</span>${V('pass','Pass')}${V('pass','Pass')}
+        <span>case-030 <span class="regress">regressed</span></span>${V('pass','Pass')}${V('fail','Fail')}
+        <span>case-031</span>${V('fail','Fail')}${V('pass','Pass')}</div>` },
+];
+const ol = document.getElementById('steps'), snaps = document.getElementById('snaps');
+steps.forEach((st, i) => {
+  ol.insertAdjacentHTML('beforeend', `<li class="step${st.human ? ' human' : ''}"><span class="n">${String(i+1).padStart(2,'0')}</span><strong>${st.t}</strong><span class="b">${st.b}</span><div class="snap card" aria-hidden="true">${st.s}</div></li>`);
+  snaps.insertAdjacentHTML('beforeend', `<div class="card${i === 0 ? ' on' : ''}">${st.s}</div>`);
+});
+
+const WHEEL = matchMedia('(min-width: 1000px) and (prefers-reduced-motion: no-preference)');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function vars(d, human) {
+  const a = Math.abs(d);
+  const y = Math.sign(d) * (Math.min(a, 1) * 9.5 + Math.max(a - 1, 0) * 4.2);
+  const o = a > 2.6 ? 0 : Math.max(human ? .66 : .42, a < 1 ? 1 - a * .55 : .5 - (a - 1) * .05);
+  return { '--y': y + 'rem', '--s': Math.max(.62, 1 - a * .14), '--o': o, '--b': a < .5 ? 1 : 0, '--blur': Math.min(a, 3) * .8 + 'px' };
+}
+const section = document.getElementById('how'), rows = [...ol.children], cards = [...snaps.children], cnt = document.getElementById('cnt');
+let queued = false, last = -1;
+function paint() {
+  queued = false;
+  if (!WHEEL.matches) { rows.forEach(r => r.removeAttribute('style')); return; }
+  const travel = section.offsetHeight - innerHeight;
+  const p = travel > 0 ? clamp(-section.getBoundingClientRect().top / travel, 0, 1) : 0;
+  const pos = p * (steps.length - 1);
+  rows.forEach((r, i) => { for (const [k, v] of Object.entries(vars(i - pos, steps[i].human))) r.style.setProperty(k, v); });
+  const a = Math.round(pos);
+  if (a !== last) { last = a; cards.forEach((c, i) => c.classList.toggle('on', i === a)); cnt.textContent = String(a + 1).padStart(2, '0'); }
+}
+const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); WHEEL.addEventListener('change', queue); paint();
+
+/* ---- Theme toggle (light default; choice is remembered) ---- */
+const themebtn = document.getElementById('themebtn');
+const syncThemeLabel = () => themebtn.setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance');
+themebtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next; localStorage.setItem('minos-theme', next); syncThemeLabel();
+});
+syncThemeLabel();
+
+/* ---- Composer: replay the sample verdict ---- */
+const boxout = document.getElementById('boxout');
+document.getElementById('send').addEventListener('click', () => {
+  boxout.classList.remove('show'); void boxout.offsetWidth; boxout.classList.add('show');
+});
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { boxout.classList.add('show'); o.disconnect(); } }, { threshold: .6 }).observe(boxout);
+
+/* ---- Hero: verdicts resolve once ---- */
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.resolve, .fade').forEach(el => {
+  if (still) return el.classList.add('done');
+  setTimeout(() => el.classList.add('done'), +el.dataset.t || 0);
+});
+
+/* ---- Judge modes ---- */
+const modes = {
+  off: { n: 'Off', b: 'The judge does not run.',
+    c: `<div class="hd"><b>Sample case</b><span>judge off</span></div>
+        <div class="row"><span>Tool policy <small class="mono" style="color:var(--label-2)">code</small></span>${V('pass','Pass')}</div>
+        <div class="row"><span>Correctness</span>${V('unk','Not run')}</div>
+        <div class="row"><span>Grounding</span>${V('unk','Not run')}</div>` },
+  suggest: { n: 'Suggest', b: 'The judge suggests, a person decides.',
+    c: `<div class="hd"><b>Sample case</b><span>judge suggests</span></div>
+        <div class="row"><span>Correctness</span><span style="color:var(--label-2);font-size:.8125rem">suggests ${V('pass','Pass')}</span></div>
+        <div class="row"><span>Grounding</span><span style="color:var(--label-2);font-size:.8125rem">suggests ${V('unk','Unknown')}</span></div>
+        <div class="row"><span><b>You decide</b></span><span class="v rev">${ICON('rev')}Waiting for you</span></div>` },
+  auto: { n: 'Auto', b: 'The judge’s results go straight into the verdict.',
+    c: `<div class="hd"><b>Sample case</b><span>judge auto</span></div>
+        <div class="row"><span>Correctness</span>${V('pass','Pass')}</div>
+        <div class="row"><span>Grounding</span>${V('unk','Unknown')}</div>
+        <div class="row"><span><b>Verdict</b></span>${V('rev','Needs review')}</div>` },
+};
+const mbtns = document.querySelectorAll('.modes .seg button');
+function setMode(m) {
+  mbtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  document.getElementById('mname').textContent = modes[m].n;
+  document.getElementById('mbody').textContent = modes[m].b;
+  document.getElementById('mcard').innerHTML = modes[m].c;
+}
+mbtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+setMode('suggest');
+</script>
+</body>
+</html>

@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<script>(()=>{const q=new URLSearchParams(location.search).get("theme");document.documentElement.dataset.theme=q||localStorage.getItem("minos-theme")||"dark";})()</script>
+<title>MINOS · mock v3</title>
+<style>
+/* ===== Tokens: dark first (t3), light as the alternative ===== */
+:root {
+  --bg: #000; --bg-2: #0a0a0a; --cell: #141414; --cell-2: #1c1c1e;
+  --label: #f5f5f5; --label-2: #a1a1a6; --label-dim: rgba(235,235,245,.52);
+  --line: rgba(255,255,255,.1); --fill: rgba(255,255,255,.08);
+  --red: #ff5f6d; --red-tint: rgba(255,95,109,.16);
+  --amber: #ffb340; --amber-tint: rgba(255,179,64,.15);
+  --pass: #f5f5f5; --pass-tint: rgba(255,255,255,.12);
+  --shadow: 0 30px 60px -24px rgba(0,0,0,.9);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+:root[data-theme="light"] {
+  --bg: #fff; --bg-2: #f5f5f7; --cell: #fff; --cell-2: #f5f5f7;
+  --label: #1d1d1f; --label-2: #6e6e73; --label-dim: rgba(60,60,67,.74);
+  --line: rgba(0,0,0,.09); --fill: rgba(120,120,128,.1);
+  --red: #c8102e; --red-tint: #fdecee;
+  --amber: #9a5800; --amber-tint: #fff4e2;
+  --pass: #1d1d1f; --pass-tint: rgba(120,120,128,.12);
+  --shadow: 0 30px 60px -28px rgba(0,0,0,.28);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 4rem; }
+body { margin: 0; background: var(--bg); color: var(--label); font: 400 1.0625rem/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; transition: background-color .3s, color .3s; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; } ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 8px; }
+.col { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+section { padding-block: 8rem; }
+.mono { font-family: var(--mono); }
+.display { font-weight: 650; letter-spacing: -0.052em; line-height: .98; }
+.stagger { font-size: clamp(2.75rem, 6.4vw, 5rem); display: grid; }
+.stagger span:last-child { padding-left: clamp(1.5rem, 9vw, 7rem); }
+.center { text-align: center; } .stagger.center span:last-child { padding-left: 0; }
+
+/* Verdict chips */
+.v { display: inline-flex; align-items: center; gap: .3rem; height: 1.625rem; padding: 0 .65rem; border-radius: 99px; font: 600 .75rem/1 -apple-system, sans-serif; white-space: nowrap; }
+.v svg { width: .75rem; height: .75rem; }
+.v.pass { background: var(--pass-tint); color: var(--pass); }
+.v.fail { background: var(--red-tint); color: var(--red); }
+.v.rev { background: var(--amber-tint); color: var(--amber); }
+.v.unk { color: var(--label-2); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ===== Header ===== */
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
+.top .col { display: flex; align-items: center; height: 3.5rem; gap: 2rem; }
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 700; letter-spacing: .04em; font-size: .9375rem; margin-right: auto; }
+.brand img { width: 1.5rem; height: 1.5rem; border-radius: 6px; background: #fff; }
+.top nav { display: flex; gap: 1.75rem; font-size: .875rem; color: var(--label-2); }
+.top nav a:hover { color: var(--label); }
+.themebtn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; border-radius: 99px; background: transparent; color: var(--label); cursor: pointer; margin-right: -.75rem; }
+.themebtn:hover { background: var(--fill); }
+.themebtn svg { width: 1.125rem; height: 1.125rem; }
+.themebtn .sun { display: none; } [data-theme="light"] .themebtn .sun { display: block; } [data-theme="light"] .themebtn .moon { display: none; }
+
+/* ===== Buttons (t3: one full-width primary, quiet outlined row) ===== */
+.cta-main { margin-top: 2.25rem; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.1rem; border-radius: 12px; background: var(--label); color: var(--bg); font-weight: 600; transition: transform .15s, opacity .15s; }
+.cta-main:active { transform: scale(.98); opacity: .85; }
+.cta-row { margin-top: .6rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.cta-row a { display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 3rem; border-radius: 12px; border: 1px solid var(--line); font-weight: 500; font-size: .9375rem; white-space: nowrap; }
+.cta-row a:hover { background: var(--fill); }
+.cta-row svg { width: 1rem; height: 1rem; }
+
+/* ===== Tiles (the t3 "app icon" squares) ===== */
+.tile { width: 5.5rem; height: 5.5rem; border-radius: 26px; display: grid; place-items: center; background: var(--cell); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--label); }
+.tile svg { width: 2.4rem; height: 2.4rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tile.brandtile { background: #fff; } .tile.brandtile img { width: 3.1rem; height: 3.1rem; }
+.tile.red { color: var(--red); } .tile.amber { color: var(--amber); }
+@media (prefers-reduced-motion: no-preference) { .float { animation: bob 7s ease-in-out var(--d, 0s) infinite alternate; } }
+@keyframes bob { to { translate: 0 -10px; rotate: calc(var(--r, 0deg) * -.5); } }
+
+/* ===== Hero ===== */
+.hero { padding: 5rem 0 6rem; overflow: hidden; }
+.hero .col { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: 2.5rem; align-items: center; min-height: 38rem; }
+.hero h1 { font-size: clamp(3rem, 5.6vw, 4.75rem); }
+.hero h1 em { font-style: normal; color: var(--red); }
+.hero .lede { margin-top: 1.5rem; font-size: 1.1875rem; color: var(--label-2); }
+.hero .lede b { color: var(--label); font-weight: 600; }
+.facts { margin-top: 2.5rem; display: grid; gap: .65rem; font-size: .875rem; color: var(--label-2); }
+.facts li { display: flex; gap: .6rem; align-items: center; }
+.facts svg { width: 1rem; height: 1rem; color: var(--label); flex: none; }
+
+.scene { position: relative; height: 36rem; perspective: 1800px; }
+.win3, .dev3 { position: absolute; background: var(--cell); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.win3 { z-index: 1; left: -3rem; top: 9.5rem; width: 27rem; border-radius: 18px; overflow: hidden; transform: rotateY(24deg) rotateX(12deg) rotateZ(-6deg); transform-origin: right center; }
+.wbar { display: flex; align-items: center; gap: .6rem; padding: .6rem .85rem; border-bottom: 1px solid var(--line); font-size: .75rem; color: var(--label-2); }
+.wbar b { color: var(--label); }
+.dots { display: flex; gap: 5px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--fill); }
+.tag { margin-left: auto; font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--label-2); border: 1px solid var(--line); border-radius: 6px; padding: .25rem .5rem; }
+.list3 > div { display: grid; grid-template-columns: 1fr auto; gap: .1rem .75rem; padding: .6rem .85rem; border-top: 1px solid var(--line); font-size: .8125rem; }
+.list3 > div:first-child { border-top: 0; } .list3 > div.on { background: var(--fill); }
+.list3 span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list3 small { font: .6875rem var(--mono); color: var(--label-2); }
+.list3 .v { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.dev3 { z-index: 2; right: -1rem; top: 1rem; width: 17rem; padding: 1.1rem 1rem 1rem; border-radius: 38px; border: 7px solid #2c2c2e; transform: rotateY(-16deg) rotateX(6deg) rotateZ(5deg); font-size: .8125rem; }
+[data-theme="light"] .dev3 { border-color: #1d1d1f; }
+.devtop { display: flex; justify-content: space-between; align-items: center; padding: 0 .25rem .6rem; }
+.devq { padding: 0 .25rem; color: var(--label-2); }
+.deva { padding: .4rem .25rem .7rem; font-weight: 600; font-size: 1rem; }
+.devm { display: flex; justify-content: space-between; align-items: center; padding: .5rem .25rem; border-top: 1px solid var(--line); }
+.crit { color: var(--red); font-weight: 600; }
+.devrule { margin-top: .4rem; display: flex; justify-content: space-between; align-items: center; padding: .6rem .7rem; border-radius: 14px; background: var(--amber-tint); }
+.scene .tile { position: absolute; z-index: 3; left: var(--x); top: var(--y); rotate: var(--r); }
+
+/* ===== Metric tiles row ("Bring your own sub") ===== */
+.metrics .row { margin-top: 4rem; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1rem; }
+.metrics li { display: grid; justify-items: center; gap: .3rem; text-align: center; translate: 0 calc(var(--o) * 2rem); }
+.metrics .tile { width: 4.5rem; height: 4.5rem; border-radius: 22px; margin-bottom: .5rem; }
+.metrics .tile svg { width: 1.9rem; height: 1.9rem; }
+.metrics b { font-size: .875rem; font-weight: 600; }
+.metrics small { font: .75rem var(--mono); color: var(--label-2); }
+
+/* ===== Composer ===== */
+.box { margin: 3.5rem auto 0; max-width: 42rem; border-radius: 24px; padding: 1.3rem 1.3rem .9rem; background: var(--cell); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.boxq { font-size: 1.375rem; line-height: 1.55; letter-spacing: -0.015em; }
+.chip { display: inline-flex; align-items: center; gap: .35rem; padding: .1rem .55rem; border-radius: 8px; background: var(--fill); font-size: .9375rem; letter-spacing: 0; vertical-align: .1em; }
+.chip svg { width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.boxbar { margin-top: 1.1rem; display: flex; gap: .5rem; align-items: center; color: var(--label-2); font-size: .8125rem; }
+.boxbar .ghost { border: 1px solid var(--line); border-radius: 8px; padding: .35rem .7rem; }
+.send { margin-left: auto; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; background: var(--label); color: var(--bg); display: grid; place-items: center; cursor: pointer; }
+.send svg { width: 1.1rem; height: 1.1rem; }
+.boxout { margin: 1.1rem auto 0; max-width: 42rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; color: var(--label-2); font-size: .8125rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .boxout > * { opacity: 0; translate: 0 6px; }
+  .boxout.show > * { opacity: 1; translate: 0 0; transition: opacity .4s var(--ease), translate .4s var(--ease); }
+  .boxout.show > :nth-child(2) { transition-delay: .5s; } .boxout.show > :nth-child(3) { transition-delay: .8s; }
+  .boxout.show > :nth-child(4) { transition-delay: 1.05s; } .boxout.show > :nth-child(5) { transition-delay: 1.3s; }
+}
+
+/* ===== How it works: scroll wheel (kept from the current site) ===== */
+.flow h2 { font-size: clamp(2.5rem, 5vw, 3.75rem); }
+.flow .steps { margin-top: 3rem; }
+.flow .step { display: grid; grid-template-columns: 3rem 1fr; gap: .25rem 1rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.flow .n { font: .875rem var(--mono); color: var(--label-2); padding-top: .4rem; }
+.flow strong { font-size: 1.5rem; letter-spacing: -0.02em; font-weight: 600; line-height: 1.2; }
+.flow .human strong { color: var(--red); }
+.flow .b { grid-column: 2; color: var(--label-2); }
+.counter { display: none; }
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .flow { height: calc(100svh + 6 * 32svh); padding: 0; }
+  .flow .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; position: sticky; }
+  .flow h2 { position: absolute; top: 6.5rem; }
+  .flow .counter { display: block; position: absolute; bottom: 4rem; font: 1rem var(--mono); color: var(--label-2); }
+  .flow .counter b { color: var(--label); font-weight: 600; }
+  .flow .steps { position: absolute; inset: 0; margin: 0; }
+  .flow .step { position: absolute; top: 56%; left: 0; right: 0; border: 0; padding: 0; text-align: center; grid-template-columns: 1fr; justify-items: center;
+    opacity: var(--o, 1); filter: blur(var(--blur, 0)); transform: translateY(calc(-50% + var(--y, 0rem))) scale(var(--s, 1)); will-change: transform, opacity; }
+  .flow .n { display: none; }
+  .flow strong { font-size: clamp(2.25rem, 4vw, 3.25rem); letter-spacing: -0.045em; font-weight: 650; line-height: 1.05; }
+  .flow .b { grid-column: 1; opacity: var(--b, 1); margin-top: .6rem; max-width: 30rem; }
+}
+
+/* ===== Screens showcase ("our mobile app") ===== */
+.screens .row { margin-top: 4rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+.screens figure { margin: 0; display: grid; gap: 1rem; }
+.screens figcaption { font-size: .9375rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; min-height: 2.6em; }
+.screens figcaption span { display: block; color: var(--label-2); font-weight: 400; font-size: .8125rem; margin-top: .2rem; }
+.phone { border-radius: 30px; border: 6px solid #2c2c2e; background: var(--cell); box-shadow: var(--shadow); padding: .9rem .8rem; font-size: .75rem; min-height: 19rem; rotate: var(--r); }
+[data-theme="light"] .phone { border-color: #1d1d1f; }
+.phone .ph { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: .8125rem; margin-bottom: .6rem; }
+.phone .it { padding: .5rem 0; border-top: 1px solid var(--line); display: grid; gap: .3rem; }
+.phone .it small { color: var(--label-2); font-family: var(--mono); font-size: .6875rem; }
+.phone .btns { display: flex; gap: .35rem; margin-top: .3rem; }
+.phone .btns span { flex: 1; text-align: center; padding: .35rem; border-radius: 9px; background: var(--fill); font-weight: 600; }
+.phone .btns .f { color: var(--red); }
+.trace div { display: grid; grid-template-columns: .6rem 1fr auto; gap: .5rem; align-items: center; padding: .4rem 0; font-family: var(--mono); font-size: .6875rem; }
+.trace div::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--label-dim); }
+.trace div.ans::before { background: var(--label); }
+.trace div span:last-child { color: var(--label-2); }
+.cmp { display: grid; grid-template-columns: 1fr auto auto; gap: .45rem .4rem; align-items: center; }
+.cmp .h { font-size: .6875rem; color: var(--label-2); text-transform: uppercase; letter-spacing: .06em; }
+.cmp .v { height: 1.375rem; padding: 0 .45rem; font-size: .6875rem; }
+.regress { color: var(--red); font-weight: 600; font-size: .6875rem; display: block; }
+
+/* ===== Hero v2: one message, one visual ===== */
+.hero2 { padding: 4.5rem 0 7rem; }
+.h-two, [data-hero="2"] .h-one { display: none; } [data-hero="2"] .h-two { display: block; }
+.hrow { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: end; }
+.hero2 h1 { font-size: clamp(3rem, 6vw, 5rem); }
+.hero2 h1 em { font-style: normal; color: var(--red); }
+.hside p { color: var(--label-2); font-size: 1.125rem; }
+.hbtns { margin-top: 1.5rem; display: flex; gap: .6rem; }
+.hbtns .cta-main { margin: 0; padding: 0 1.5rem; white-space: nowrap; }
+@media (max-width: 420px) { .hbtns .cta-main, .hbtns .ghostbtn { padding: 0 1.1rem; font-size: .9375rem; } }
+.ghostbtn { display: flex; align-items: center; min-height: 3.1rem; padding: 0 1.5rem; border-radius: 12px; border: 1px solid var(--line); font-weight: 500; }
+.ghostbtn:hover { background: var(--fill); }
+.panel { position: relative; margin-top: 3.5rem; height: 36rem; border-radius: 28px; overflow: hidden; display: grid; place-items: center; isolation: isolate; }
+.fresco { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: saturate(.75) brightness(.62) contrast(1.05); }
+.panel .fresco { filter: saturate(.6) brightness(.55) blur(1.5px); transform: scale(1.04); }
+[data-theme="light"] .panel .fresco { filter: saturate(.55) brightness(.8) blur(1.5px); }
+.rcard { width: min(100% - 2.5rem, 30rem); border-radius: 22px; background: var(--cell); border: 1px solid var(--line); box-shadow: 0 40px 80px -30px rgba(0,0,0,.7); padding: 1.3rem 1.4rem 1rem; }
+.rtop { display: flex; justify-content: space-between; align-items: center; font-size: .8125rem; color: var(--label-2); }
+.v.big { height: 1.875rem; padding: 0 .8rem; font-size: .8125rem; }
+.rq { margin-top: 1rem; color: var(--label-2); font-size: .9375rem; }
+.ra { margin-top: .35rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
+.cite { font: 500 .75rem var(--mono); color: var(--label-2); border: 1px solid var(--line); border-radius: 6px; padding: .15rem .4rem; vertical-align: .2em; }
+.rm { margin-top: .9rem; }
+.rm li { display: grid; grid-template-columns: 7rem 1fr auto; gap: .75rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+.rm .ev { color: var(--label-2); font-size: .8125rem; }
+.rfoot { display: flex; align-items: center; gap: .6rem; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--label-2); }
+.rfoot .mono { color: var(--label); }
+.frame { position: relative; height: min(44rem, 82svh); border-radius: 28px; overflow: hidden; isolation: isolate; color: #f5f5f7; --label: #f5f5f7; --label-2: #c7c7cc; --line: rgba(255,255,255,.2); --pass: #f5f5f7; --pass-tint: rgba(255,255,255,.18); --red: #ff5f6d; }
+.frame .fresco { object-position: 50% 18%; }
+.frame::after { content: none; }
+.panel { background: var(--bg-2) radial-gradient(circle, var(--line) 1px, transparent 1.4px) 0 0 / 22px 22px; border: 1px solid var(--line); }
+.frame { background: #0b0b0c radial-gradient(circle, rgba(255,255,255,.09) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+.ftext { position: absolute; left: 3.5rem; bottom: 3.5rem; max-width: 32rem; }
+.ftext p { margin-top: 1.25rem; color: var(--label-2); font-size: 1.125rem; }
+.frame .cta-main { background: #f5f5f7; color: #0a0908; }
+.glasscard { position: absolute; right: 2rem; bottom: 2rem; width: 19rem; padding: 1rem 1.1rem; border-radius: 18px; background: rgba(20,18,16,.4); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); font-size: .875rem; }
+.glasscard p { margin-top: .5rem; color: var(--label-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .rcard, .glasscard { animation: rise .8s var(--ease) .2s both; }
+  .fresco { animation: drift 20s var(--ease) both; }
+}
+@keyframes rise { from { opacity: 0; translate: 0 16px; } }
+@keyframes drift { from { scale: 1.06; } }
+@media (max-width: 900px) {
+  .hrow { grid-template-columns: 1fr; gap: 1.5rem; }
+  .panel { height: 32rem; }
+  .ftext { left: 1.5rem; right: 1.5rem; bottom: 9rem; }
+  .glasscard { left: 1.5rem; right: 1.5rem; width: auto; bottom: 1.5rem; }
+  .rm li { grid-template-columns: 1fr auto; } .rm .ev { display: none; }
+}
+
+/* ===== Hero scene variants (mock only): ?scene=a | b | c ===== */
+.pipe, .tgrid { display: none; }
+[data-scene="a"] .win3, [data-scene="a"] .scene .tile:not(.k-logo):not(.k-check) { display: none; }
+[data-scene="a"] .dev3 { left: 50%; right: auto; top: 50%; width: 19rem; translate: -50% -50%; transform: rotate(4deg); }
+[data-scene="a"] .k-logo { --x: 12% !important; --y: 8% !important; }
+[data-scene="a"] .k-check { --x: 74% !important; --y: 74% !important; }
+[data-scene="b"] .win3, [data-scene="b"] .dev3, [data-scene="b"] .scene > .tile { display: none; }
+[data-scene="b"] .pipe { display: grid; justify-items: center; position: absolute; inset: 0; align-content: center; }
+.pcard { width: 22rem; border-radius: 22px; background: var(--cell); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 1.25rem 1.25rem .5rem; }
+.ptop { display: flex; justify-content: space-between; align-items: center; font-size: .8125rem; color: var(--label-2); }
+.pq { margin-top: .9rem; color: var(--label-2); font-size: .9375rem; }
+.pa { margin-top: .35rem; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
+.pm { margin-top: .75rem; }
+.pm li { display: flex; justify-content: space-between; align-items: center; padding: .7rem 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+.pline { position: relative; height: 4.5rem; width: 1px; background: linear-gradient(var(--line), var(--label-dim)); }
+.pline span { position: absolute; left: .9rem; top: 50%; translate: 0 -50%; font-size: .75rem; color: var(--label-2); }
+.pverdict { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.4rem; border-radius: 20px; background: var(--amber-tint); color: var(--amber); }
+.pverdict svg { width: 1.75rem; height: 1.75rem; }
+.pverdict b { display: block; font-size: 1.375rem; letter-spacing: -0.02em; }
+.pverdict span { font-size: .8125rem; color: var(--label-2); }
+[data-scene="c"] .win3, [data-scene="c"] .dev3, [data-scene="c"] .scene > .tile { display: none; }
+[data-scene="c"] .tgrid { display: grid; position: absolute; inset: 0; margin: auto; width: 22rem; height: 22rem; grid-template-columns: repeat(3, 1fr); place-items: center; }
+.scene .tgrid .tile { position: static; rotate: var(--r); }
+.tgrid .tile.big { width: 7rem; height: 7rem; border-radius: 32px; } .tgrid .big img { width: 4rem; height: 4rem; }
+@media (prefers-reduced-motion: no-preference) { .tgrid .tile:nth-child(odd) { animation: bob 8s ease-in-out infinite alternate; } .tgrid .tile:nth-child(even) { animation: bob 8s ease-in-out -4s infinite alternate; } }
+.variant { position: fixed; z-index: 20; left: 1rem; bottom: 1rem; display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: rgba(30,30,32,.85); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: .8125rem; }
+.variant a { color: #f5f5f7; padding: .45rem .85rem; border-radius: 99px; }
+.variant a[aria-current] { background: #f5f5f7; color: #0a0908; font-weight: 600; }
+
+/* Contact pill in the header: an action, kept apart from section links */
+.contactpill { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 1rem; border-radius: 99px; background: var(--label); color: var(--bg); font-size: .875rem; font-weight: 600; }
+.contactpill:active { transform: scale(.97); }
+
+/* ===== Getting started: staged access ===== */
+.start .lede { margin-top: 1.5rem; max-width: 34rem; color: var(--label-2); font-size: 1.1875rem; }
+.levels { margin-top: 4rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; position: relative; }
+.levels::before { content: ""; position: absolute; left: 2.75rem; right: 2.75rem; top: 2.75rem; height: 1px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); }
+.level { position: relative; display: grid; gap: .6rem; align-content: start; }
+.level .tile { position: relative; margin-bottom: 1rem; }
+.level .tile b { position: absolute; top: -.5rem; right: -.5rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--label); color: var(--bg); font: 700 .75rem var(--mono); }
+.level h3 { font-size: 1.25rem; letter-spacing: -0.02em; font-weight: 600; }
+.level p { color: var(--label-2); }
+.level .sees { margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+.level .sees span { font: .75rem var(--mono); color: var(--label-2); border: 1px solid var(--line); border-radius: 7px; padding: .3rem .55rem; }
+.level.first .tile { color: var(--red); }
+
+/* ===== Manifesto ===== */
+.manifesto p { font-size: clamp(1.875rem, 3.8vw, 2.875rem); line-height: 1.16; letter-spacing: -0.035em; font-weight: 600; color: var(--label-dim); text-wrap: pretty; }
+.manifesto b { color: var(--label); font-weight: 600; }
+.manifesto .by { margin-top: 2rem; font-size: .875rem; color: var(--label-2); display: flex; align-items: center; gap: .6rem; }
+.manifesto .by img { width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; object-position: 50% 15%; }
+
+/* ===== Trust: two columns ("fork it") ===== */
+.trust .col { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+.trust h2 { font-size: clamp(2.5rem, 5vw, 3.75rem); }
+.trust dl { display: grid; gap: 1.75rem; padding-top: .75rem; }
+.trust dt { font-weight: 600; }
+.trust dd { color: var(--label-2); margin-top: .3rem; }
+.trust .seg { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); margin-top: .7rem; }
+.trust .seg button { min-height: 2rem; padding: 0 .9rem; border: 0; border-radius: 7px; background: transparent; color: var(--label); font: 500 .875rem -apple-system, sans-serif; cursor: pointer; }
+.trust .seg button[aria-pressed="true"] { background: var(--cell-2); box-shadow: 0 1px 3px rgba(0,0,0,.2); font-weight: 600; }
+[data-theme="light"] .trust .seg button[aria-pressed="true"] { background: #fff; }
+.trust .modeline { margin-top: .5rem; color: var(--label-2); font-size: .9375rem; min-height: 1.5em; }
+
+/* ===== Difference table ===== */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.diff .lede { margin-top: 1.5rem; max-width: 36rem; color: var(--label-2); font-size: 1.1875rem; }
+.tablewrap { margin-top: 3.5rem; overflow-x: auto; }
+.diff table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9375rem; min-width: 44rem; }
+.diff th, .diff td { padding: 1rem .75rem; text-align: center; border-bottom: 1px solid var(--line); }
+.diff thead th { font-size: .8125rem; font-weight: 600; color: var(--label-2); vertical-align: bottom; width: 15%; }
+.diff tbody th { text-align: left; font-weight: 500; width: 40%; padding-left: 0; }
+.diff td svg { width: 1rem; height: 1rem; }
+.diff td.y { color: var(--label); } .diff td.n { color: var(--label-dim); } .diff td.d { color: var(--label-2); font-size: .8125rem; }
+.diff th.m, .diff td[data-m] { background: var(--cell); }
+.diff th.m { border-radius: 16px 16px 0 0; color: var(--label); }
+.diff tbody tr:last-child td[data-m] { border-radius: 0 0 16px 16px; }
+.diff td[data-m] { color: var(--pass); }
+.diff td[data-m] svg { width: 1.15rem; height: 1.15rem; }
+.mhead { display: inline-flex; align-items: center; gap: .45rem; font-size: .9375rem; }
+.mhead img { width: 1.25rem; height: 1.25rem; border-radius: 5px; background: #fff; }
+.diff .note { margin-top: 1rem; font-size: .8125rem; color: var(--label-2); }
+
+/* ===== FAQ ===== */
+.faq .col { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 3rem; align-items: start; }
+.faq h2 { font-size: clamp(2.5rem, 5vw, 3.75rem); position: sticky; top: 6rem; }
+.qs details { border-bottom: 1px solid var(--line); }
+.qs details:first-child { border-top: 1px solid var(--line); }
+.qs summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.75rem; padding: 1rem 0; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
+.qs summary::-webkit-details-marker { display: none; }
+.qs summary svg { width: 1rem; height: 1rem; flex: none; color: var(--label-2); transition: rotate .25s var(--ease); }
+.qs details[open] summary svg { rotate: 180deg; }
+.qs details p { padding: 0 2.5rem 1.25rem 0; color: var(--label-2); max-width: 40rem; }
+.qs .todo { color: var(--amber); font-family: var(--mono); font-size: .8125rem; }
+
+/* ===== Closing ===== */
+.closing { padding-bottom: 5rem; text-align: center; }
+.closing h2 { font-size: clamp(2.75rem, 6.4vw, 5rem); }
+.closing .ctas { margin: 2.5rem auto 0; display: flex; gap: .6rem; justify-content: center; }
+.closing .cta-main { margin: 0; padding: 0 1.75rem; }
+.closing .ghostbtn { display: flex; align-items: center; min-height: 3.1rem; padding: 0 1.5rem; border-radius: 12px; border: 1px solid var(--line); font-weight: 500; }
+.cluster { position: relative; height: 13rem; margin-top: 4rem; }
+.cluster .tile { position: absolute; left: var(--x); top: var(--y); rotate: var(--r); }
+footer { border-top: 1px solid var(--line); padding-block: 2rem; font-size: .75rem; color: var(--label-2); }
+footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+
+/* ===== Narrow ===== */
+@media (max-width: 900px) {
+  .faq .col { grid-template-columns: 1fr; gap: 2rem; } .faq h2 { position: static; }
+  .levels { grid-template-columns: 1fr; gap: 3rem; } .levels::before { display: none; }
+  section { padding-block: 5.5rem; }
+  .top nav { display: none; }
+  .hero .col { grid-template-columns: 1fr; min-height: 0; }
+  .scene { height: 30rem; }
+  .metrics .row { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 3rem; }
+  .screens .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trust .col { grid-template-columns: 1fr; gap: 2rem; }
+}
+@media (max-width: 700px) {
+  .diff table { min-width: 36rem; font-size: .875rem; }
+  .diff tbody th, .diff thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); width: 10rem; min-width: 10rem; padding-right: .75rem; }
+  .tablewrap { margin-inline: -1.25rem; padding-inline: 1.25rem; }
+  .diff .note::before { content: "Swipe to compare. "; }
+}
+@media (max-width: 560px) {
+  .win3 { display: none; }
+  .dev3 { left: 50%; right: auto; margin-left: -8.5rem; transform: rotateZ(3deg); }
+  .scene .tile.hide-s { display: none; }
+  .cta-row { grid-template-columns: 1fr; }
+  .boxq { font-size: 1.125rem; }
+  .screens .row { grid-template-columns: 1fr; }
+  .closing .ctas { flex-direction: column; }
+}
+
+/* ===== From the deck: shared reveal ===== */
+.h2s { font-size: clamp(2.25rem, 4.8vw, 3.75rem); max-width: 16em; text-wrap: balance; }
+.lead2 { margin-top: 1.25rem; max-width: 36rem; color: var(--label-2); font-size: 1.1875rem; }
+.sample { font: .75rem var(--mono); color: var(--label-2); }
+.w { display: inline-block; overflow: hidden; padding: .1em .04em .22em 0; margin: -.1em -.04em -.22em 0; vertical-align: top; }
+.w > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] .w > span { transform: translateY(120%); }
+  .js [data-reveal].on .w > span { transform: none; transition: transform .9s var(--ease); transition-delay: calc(var(--i) * .05s + .1s); }
+  .js [data-reveal] .rv { opacity: 0; transform: translateY(1.5rem); }
+  .js [data-reveal].on .rv { opacity: 1; transform: none; transition: opacity .7s var(--ease), transform .8s var(--ease); transition-delay: calc(var(--d, 0) * .1s + .25s); }
+}
+
+/* Problem: what it said vs what happened */
+.prob .pair { margin-top: 3.5rem; display: grid; grid-template-columns: 1fr 1fr; border-radius: 28px; overflow: hidden; border: 1px solid var(--line); }
+.prob .half { padding: 2.25rem; display: flex; flex-direction: column; min-height: 26rem; }
+.prob .half > h3 { font-size: .875rem; font-weight: 600; color: var(--label-2); }
+.prob .said { background: var(--cell); }
+.prob .done { background: #c8102e; color: #fff; }
+.prob .done > h3 { color: rgba(255,255,255,.82); }
+.chat { display: flex; flex-direction: column; gap: .75rem; margin-top: 1.75rem; }
+.bub { max-width: 20rem; padding: .75rem 1.05rem; border-radius: 1.2rem 1.2rem .3rem 1.2rem; background: var(--label); color: var(--bg); align-self: flex-end; font-size: 1rem; line-height: 1.4; }
+.bub.bot { align-self: flex-start; background: var(--cell-2); color: var(--label); border-radius: 1.2rem 1.2rem 1.2rem .3rem; box-shadow: inset 0 0 0 1px var(--line); }
+.prob .big { margin-top: auto; padding-top: 2rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+.call { display: grid; grid-template-columns: 1.5rem 1fr; gap: .15rem .75rem; padding: .85rem 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+.call svg { width: 1.1rem; height: 1.1rem; margin-top: .15rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.call code { font: 500 .9375rem var(--mono); overflow-wrap: anywhere; }
+.call span { grid-column: 2; color: var(--label-2); font-size: .875rem; }
+.call.miss code { text-decoration: line-through; text-decoration-thickness: 2px; }
+.prob .calls { margin-top: 1.75rem; }
+.prob .done .call { border-color: rgba(255,255,255,.28); }
+.prob .done .call span { color: rgba(255,255,255,.82); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .prob .done { clip-path: inset(0 100% 0 0); }
+  .js .prob.on .done { clip-path: inset(0); transition: clip-path .9s var(--ease) .5s; }
+  .js .prob .done .call, .js .prob .done .big { opacity: 0; transform: translateX(-1rem); }
+  .js .prob.on .done .call, .js .prob.on .done .big { opacity: 1; transform: none; transition: .6s var(--ease); transition-delay: calc(var(--k) * .35s + 1.1s); }
+}
+
+/* Gate */
+.gate .stagewrap { position: relative; margin-top: 3rem; height: 18rem; }
+.gate canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gate .out { position: absolute; right: 0; top: 0; bottom: 0; width: 6rem; }
+.gate .out b { position: absolute; right: 0; transform: translateY(-50%); font-size: 1.0625rem; }
+.gate .out b.f { color: var(--red); }
+.cols3 { margin-top: 3.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
+.cols3 h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -.01em; }
+.cols3 p { margin-top: .5rem; color: var(--label-2); font-size: 1rem; }
+
+/* Interactive demo */
+.demo .top2 { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem 2rem; flex-wrap: wrap; }
+.demo .tabs { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 2px; border-radius: 11px; background: var(--fill); }
+.demo .tabs button { min-height: 2.75rem; padding: 0 1.1rem; border: 0; border-radius: 9px; background: transparent; color: var(--label); font: 500 .9375rem -apple-system, sans-serif; cursor: pointer; }
+.demo .tabs button[aria-pressed="true"] { background: var(--cell-2); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+[data-theme="light"] .demo .tabs button[aria-pressed="true"] { background: #fff; }
+.demo .grid3 { margin-top: 2.5rem; display: grid; grid-template-columns: 1fr 1.05fr 1.2fr; gap: 1.5rem; }
+.demo h3 { font-size: .8125rem; font-weight: 600; color: var(--label-2); margin-bottom: 1rem; }
+.demo .chat { margin-top: 0; }
+.demo .bub { font-size: .9375rem; }
+.vcard { position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--cell); border: 1px solid var(--line); border-radius: 22px; padding: 1.25rem 1.4rem 0; min-height: 21rem; }
+.chk { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--line); font-size: .9375rem; transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.chk small { grid-column: 1; font: .75rem var(--mono); color: var(--label-2); }
+.chk .v { grid-row: 1 / 3; grid-column: 2; }
+.chk.wait, .stamp.wait { opacity: 0; transform: translateX(1rem); }
+.stamp { margin: auto -1.4rem 0; padding: 1.1rem 1.4rem 1.25rem; transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.stamp.no { background: #c8102e; color: #fff; }
+.stamp.ok { background: var(--label); color: var(--bg); }
+.stamp strong { display: block; font-size: 1.75rem; font-weight: 650; letter-spacing: -.03em; }
+.stamp span { display: block; margin-top: .25rem; font-size: .875rem; opacity: .86; }
+.runbtn { position: absolute; inset: 0; margin: auto; width: max-content; height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: 99px; background: var(--label); color: var(--bg); font: 600 .9375rem -apple-system, sans-serif; cursor: pointer; transition: opacity .3s, transform .3s; }
+.runbtn:hover { transform: scale(1.04); }
+.runbtn.gone { opacity: 0; pointer-events: none; transform: scale(.85); }
+.demo .sample { margin-top: 1rem; }
+
+/* Score vs verdict (sticky two-step) */
+.sv .stage2 { display: grid; grid-template-columns: 1fr 1.1fr; gap: 4rem; align-items: center; }
+.sv .fix { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 3px solid var(--red); }
+.sv .fix h3 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+.sv .fix p { margin-top: .6rem; color: var(--label-2); }
+.sv .vis { position: relative; min-height: 26rem; background: var(--cell); border: 1px solid var(--line); border-radius: 28px; padding: 1.75rem; overflow: hidden; }
+.sv .vis > small { font: .75rem var(--mono); color: var(--label-2); }
+.sv .v0, .sv .v1 { position: absolute; inset: 4rem 1.75rem 1.75rem; display: flex; flex-direction: column; justify-content: center; transition: opacity .5s, transform .7s var(--ease); }
+.sv .v1 { opacity: 0; transform: translateY(2rem); }
+.sv.s1 .v0 { opacity: 0; transform: translateY(-2rem); }
+.sv.s1 .v1 { opacity: 1; transform: none; transition-delay: .2s; }
+.score { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; color: var(--label-2); font-size: .875rem; }
+.score b { display: block; font-size: clamp(4rem, 9vw, 7.5rem); line-height: 1.05; font-weight: 600; letter-spacing: -.06em; color: var(--label); }
+.met { display: grid; grid-template-columns: 1fr auto auto; gap: 0 1.25rem; align-items: center; padding: .9rem 0; border-top: 1px solid var(--line); }
+.met small { font: .75rem var(--mono); color: var(--label-2); }
+.sum { margin: 1.25rem -1.75rem -1.75rem; padding: 1.1rem 1.75rem; background: #c8102e; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.sum b { font-size: 1.5rem; letter-spacing: -.02em; }
+.sv .js-fix { transition: opacity .6s var(--ease); }
+.js .sv:not(.s1) .js-fix { opacity: .25; }
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .js .sv { height: 220vh; padding-block: 0; }
+  .js .sv .stick { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
+}
+@media not ((min-width: 1000px) and (prefers-reduced-motion: no-preference)) {
+  .sv .vis { min-height: 0; } .sv .v0, .sv .v1, .sv.s1 .v0, .sv.s1 .v1 { position: static; opacity: 1; transform: none; } .sv .v0 { margin: 1.5rem 0 2rem; }
+  .js .sv:not(.s1) .js-fix { opacity: 1; }
+}
+
+/* Calibration */
+.calg { margin-top: 3rem; display: grid; grid-template-columns: 8rem 1fr 14rem; gap: 0 2rem; align-items: center; }
+.calg > span { font-size: .875rem; color: var(--label-2); }
+.cells { display: grid; grid-template-columns: repeat(20, 1fr); gap: .4rem; }
+.cells i { aspect-ratio: 1; border-radius: 5px; box-shadow: inset 0 0 0 2px var(--label); transition: background .5s, box-shadow .5s; transition-delay: calc(var(--k) * .025s); }
+.cells i.p { background: var(--label); }
+.cells.mid { padding: .5rem 0; }
+.cells.mid i { aspect-ratio: auto; height: 1.6rem; width: 2px; border-radius: 0; box-shadow: none; justify-self: center; background: var(--line); transition: .5s; transition-delay: calc(var(--k) * .025s); }
+.cells.mid i.x { background: var(--red); width: 6px; border-radius: 3px; }
+.calg .res { grid-column: 3; grid-row: 1 / 4; font-size: .9375rem; line-height: 1.35; color: var(--label-2); }
+.calg .res b { display: block; font-size: 5rem; line-height: 1; font-weight: 600; letter-spacing: -.05em; color: var(--red); }
+.calbar { margin-top: 1.5rem; display: flex; gap: 1rem 1.5rem; align-items: center; flex-wrap: wrap; }
+.calbar .seg { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); }
+.calbar .seg button { min-height: 2.25rem; padding: 0 .9rem; border: 0; border-radius: 7px; background: transparent; color: var(--label); font: 500 .875rem -apple-system, sans-serif; cursor: pointer; }
+.calbar .seg button[aria-pressed="true"] { background: var(--cell-2); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+[data-theme="light"] .calbar .seg button[aria-pressed="true"] { background: #fff; }
+
+@media (max-width: 860px) {
+  .prob .pair, .demo .grid3, .sv .stage2, .cols3 { grid-template-columns: 1fr; }
+  .prob .half { min-height: 0; padding: 1.75rem; }
+  .calg { grid-template-columns: 1fr; gap: .5rem; } .calg .res { grid-column: 1; grid-row: auto; margin-top: 1.25rem; }
+  .cells { gap: .22rem; } .gate .stagewrap { height: 14rem; }
+}
+
+/* ===== Hero: deck cover ===== */
+.cover { padding: 0; }
+.cgrid { position: relative; min-height: min(46rem, calc(100svh - 3.5rem)); display: grid; grid-template-columns: 1.25fr .75fr; align-items: center; gap: 2rem; }
+.ctext { position: relative; z-index: 1; padding-block: 4rem; }
+.kick { font-size: .9375rem; font-weight: 600; color: var(--label-2); }
+.cover h1 { margin-top: 1rem; font-size: clamp(3.5rem, 8.4vw, 7.25rem); line-height: .95; }
+.cover h1 em { font-style: normal; color: var(--red); }
+.lede2 { margin-top: 2rem; max-width: 30rem; color: var(--label-2); font-size: 1.1875rem; }
+.cover .hbtns { margin-top: 2.25rem; }
+.axewrap { position: relative; align-self: stretch; }
+.pole { position: absolute; left: 50%; top: 0; bottom: 3rem; width: 1.5rem; margin-left: -.75rem; border-radius: 0 0 .75rem .75rem; background: var(--label); transform-origin: top; }
+.axe { position: absolute; left: 50%; top: 42%; width: min(30rem, 100%); translate: -50% -50%; overflow: visible; }
+.axe .l { fill: var(--label); } .axe .r { fill: var(--red); }
+.axe .l, .axe .r { stroke: var(--bg); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .cover h1 .w > span { transform: translateY(120%); animation: wup .95s var(--ease) both; animation-delay: calc(var(--i) * .06s + .15s); }
+  .js .cover .rv0 { animation: rise .8s var(--ease) both; animation-delay: calc(var(--d, 0) * .1s + .2s); }
+  .js .pole { animation: poleIn .9s var(--ease) .1s both; }
+  .js .axe .l, .js .axe .r { animation: blade 1.1s var(--ease) .55s both; }
+}
+@keyframes wup { to { transform: none; } }
+@keyframes poleIn { from { transform: scaleY(0); } }
+@keyframes blade { from { transform: scaleX(0); } }
+@media (max-width: 860px) {
+  .cgrid { grid-template-columns: 1fr; min-height: 0; }
+  .axewrap { order: -1; height: 15rem; } .axe { width: 17rem; top: 58%; } .pole { width: 1rem; margin-left: -.5rem; bottom: 0; }
+  .ctext { padding-block: 1rem 5rem; }
+}
+
+/* ===== Deck: multi-turn, models, drift ===== */
+.sv .vis .chat { margin-top: 1.25rem; gap: .6rem; }
+.sv .vis .bub { font-size: .9375rem; max-width: 22rem; padding: .6rem .95rem; }
+.bub.sim { background: transparent; color: var(--label); box-shadow: inset 0 0 0 2px var(--label); }
+.tag2 { font-size: .8125rem; color: var(--label-2); } .tag2.r { align-self: flex-end; } .tag2 b { color: var(--red); }
+.tag2 code { font: .8125rem var(--mono); }
+.stop { font-size: .8125rem; font-weight: 600; color: var(--red); border-top: 2px dashed var(--red); padding-top: .5rem; margin-top: .25rem; transition: opacity .3s; }
+.sv.s1 .stop { display: none; }
+.js .sv .t { opacity: 0; transform: translateY(1rem); }
+.js .sv.s1 .t { opacity: 1; transform: none; transition: .5s var(--ease); transition-delay: calc(var(--k) * .35s + .2s); }
+.mod { display: grid; grid-template-columns: 6.5rem repeat(3, 1fr); gap: 0 1.5rem; padding: 1.25rem 1rem; margin: 0 -1rem; border-top: 1px solid var(--line); align-items: center; font-size: 1rem; }
+.mod.h { border: 0; font-size: .8125rem; color: var(--label-2); padding-bottom: .5rem; }
+.mod.pick { border-radius: 14px; border-color: transparent; transition: background .5s 1s, color .5s 1s; }
+.sv.s1 .mod.pick { background: #c8102e; color: #fff; }
+.mod span { display: block; position: relative; height: 2.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mod span::after { content: ""; position: absolute; left: 0; bottom: 0; height: .45rem; width: var(--w); background: currentColor; border-radius: .25rem; transform-origin: left; transform: scaleX(0); }
+.sv.s1 .mod span::after { transform: none; transition: transform .9s var(--ease) .3s; }
+.mod b { font-weight: 600; opacity: 0; } .sv.s1 .mod b { opacity: 1; transition: opacity .4s .3s; }
+.mod span::before { content: "?"; position: absolute; color: var(--label-2); } .sv.s1 .mod span::before { opacity: 0; }
+.ch { width: 100%; overflow: visible; margin-top: 1rem; }
+.ch text { font: 500 19px -apple-system, sans-serif; fill: var(--label-2); }
+.ch .ax { stroke: var(--line); stroke-width: 2; }
+.ch .ln { fill: none; stroke: var(--label); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sv.on .ch .ln, .sv.s1 .ch .ln { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s linear .2s; }
+.ch .al { opacity: 0; } .sv.s1 .ch .al { opacity: 1; transition: opacity .5s .2s; }
+.ch .al rect { fill: var(--red); opacity: .12; } .ch .al path { stroke: var(--red); stroke-width: 3; } .ch .al text { fill: var(--red); font-weight: 650; }
+@media not ((min-width: 1000px) and (prefers-reduced-motion: no-preference)) {
+  .sv .t, .js .sv .t { opacity: 1; transform: none; } .stop { display: none; }
+  .mod span::after { transform: none; } .mod b { opacity: 1; } .mod span::before { opacity: 0; } .mod.pick { background: #c8102e; color: #fff; }
+  .ch .al { opacity: 1; } .ch .ln { stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <g id="bl"><path d="M7-25 44-30Q50 0 44 30L7 25Z"/><path d="M48-30.5 57-32Q64 0 57 32L48 30.5Q54 0 48-30.5Z"/></g>
+  <symbol id="i-pass" viewBox="0 0 12 12"><path d="M2.5 6.3 5 8.6l4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3 3 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-rev" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 3.6v2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="8.3" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-unk" viewBox="0 0 12 12"><path d="M3 6h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <!-- tile icons, 24px grid, stroke -->
+  <symbol id="t-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></symbol>
+  <symbol id="t-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="t-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5"/><path d="M12 16.4v.2"/></symbol>
+  <symbol id="t-braces" viewBox="0 0 24 24"><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 2.5-2 3 1 .5 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 2.5 2 3-1 .5-2 1.5-2 3v2c0 2-1 3-3 3"/></symbol>
+  <symbol id="t-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></symbol>
+  <symbol id="t-quote" viewBox="0 0 24 24"><path d="M5 5h10l4 4v10H5z"/><path d="M15 5v4h4M8.5 13h7M8.5 16h5"/></symbol>
+  <symbol id="t-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5Z"/></symbol>
+  <symbol id="t-list" viewBox="0 0 24 24"><path d="M10 7h9M10 12h9M10 17h9M4.5 7l1 1 2-2M4.5 12l1 1 2-2M4.5 17l1 1 2-2"/></symbol>
+  <symbol id="t-steps" viewBox="0 0 24 24"><path d="M5 6h8a4 4 0 0 1 0 8H8"/><path d="M11 11l-3 3 3 3"/></symbol>
+  <symbol id="t-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2Z"/></symbol>
+  <symbol id="t-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/></symbol>
+  <symbol id="t-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+  <symbol id="t-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="t-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0L5 7ZM19 7l-2.5 6a3 3 0 0 0 5 0L19 7Z"/></symbol>
+  <symbol id="t-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.5h16M10 5v14"/></symbol>
+  <symbol id="t-plug" viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5"/></symbol>
+  <symbol id="t-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="col">
+    <a class="brand" href="#top"><img src="logo.png" alt="">MINOS</a>
+    <nav aria-label="Page sections"><a href="#how">How it works</a><a href="#screens">Product</a><a href="#start">Getting started</a><a href="#diff">Why MINOS</a><a href="#faq">FAQ</a></nav>
+    <a class="contactpill" href="#contact">Contact</a>
+    <button class="themebtn" type="button" id="themebtn" aria-label="Switch to light appearance">
+      <svg viewBox="0 0 20 20" class="sun"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 20 20" class="moon"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 1. HERO: one message, one visual (two layouts, mock switch ?hero=1|2) -->
+  <section class="hero2 cover">
+    <div class="col cgrid">
+      <div class="ctext">
+        <p class="kick rv0">MINOS Evals</p>
+        <h1 class="display"><span class="w"><span style="--i:0">Every</span></span> <span class="w"><span style="--i:1">AI</span></span> <span class="w"><span style="--i:2">must</span></span> <span class="w"><span style="--i:3">face</span></span> <span class="w"><span style="--i:4">its</span></span> <span class="w"><span style="--i:5"><em>judge.</em></span></span></h1>
+        <p class="lede2 rv0" style="--d:6">Judging an AI tool is harder than testing ordinary software. MINOS gives your test team a clear, repeatable way to evaluate it, without needing its source code.</p>
+        <div class="hbtns rv0" style="--d:8"><a class="cta-main" href="#how">See how it works</a><a class="ghostbtn" href="#contact">Contact</a></div>
+      </div>
+      <div class="axewrap" aria-hidden="true">
+        <div class="pole"></div>
+        <svg class="axe" viewBox="-70 -60 140 120"><g class="l"><use href="#bl" transform="scale(-1 1)"/></g><g class="r"><use href="#bl"/></g></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- D1. PROBLEM (from the deck) -->
+  <section class="prob" data-reveal>
+    <div class="col">
+      <h2 class="display h2s" data-split>It says it’s done. Nothing was done.</h2>
+      <p class="lead2 rv" style="--d:3">A fluent answer can hide a tool call that never happened. Reading the text alone won’t catch it.</p>
+      <div class="pair">
+        <div class="half said">
+          <h3>What the assistant said</h3>
+          <div class="chat">
+            <p class="bub rv" style="--d:4">Please cancel my subscription before the next billing date.</p>
+            <p class="bub bot rv" style="--d:7">Done. Your subscription is cancelled and you won’t be charged again.</p>
+          </div>
+        </div>
+        <div class="half done">
+          <h3>What actually happened</h3>
+          <div class="calls">
+            <div class="call" style="--k:0"><svg><use href="#t-check"/></svg><code>get_subscription</code><span>Active, renews on the 1st</span></div>
+            <div class="call" style="--k:1"><svg><use href="#t-check"/></svg><code>get_billing_date</code><span>Next charge in 4 days</span></div>
+            <div class="call miss" style="--k:2"><svg><use href="#t-x"/></svg><code>cancel_subscription</code><span>Never called</span></div>
+          </div>
+          <p class="big" style="--k:3">Your customer thinks it’s cancelled. It renews on the 1st.</p>
+        </div>
+      </div>
+      <p class="sample" style="margin-top:1rem">Sample conversation.</p>
+    </div>
+  </section>
+
+  <!-- D2. GATE (from the deck) -->
+  <section class="gate" data-reveal>
+    <div class="col">
+      <h2 class="display h2s" data-split>MINOS looks at the work, not only the answer.</h2>
+      <ul class="cols3">
+        <li class="rv" style="--d:4"><h3>Checks what was done</h3><p>Was the required tool called, and the forbidden one not? Code checks, same result every time.</p></li>
+        <li class="rv" style="--d:6"><h3>Grades what was said</h3><p>An LLM judge scores each metric on its own, calibrated to your test engineers.</p></li>
+        <li class="rv" style="--d:8"><h3>Keeps the evidence</h3><p>Every verdict is stored with the answer, the tool calls and the reason behind it.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. METRICS -->
+  <section class="metrics">
+    <div class="col">
+      <h2 class="display stagger"><span>Code checks.</span><span>An LLM judge.</span></h2>
+      <ul class="row">
+        <li style="--o:0"><span class="tile"><svg><use href="#t-target"/></svg></span><b>Correctness</b><small>judge</small></li>
+        <li style="--o:1"><span class="tile"><svg><use href="#t-quote"/></svg></span><b>Groundedness</b><small>judge</small></li>
+        <li style="--o:0"><span class="tile"><svg><use href="#t-globe"/></svg></span><b>Language</b><small>judge</small></li>
+        <li style="--o:1"><span class="tile"><svg><use href="#t-list"/></svg></span><b>Completeness</b><small>judge</small></li>
+        <li style="--o:0"><span class="tile"><svg><use href="#t-steps"/></svg></span><b>Instructions</b><small>judge</small></li>
+        <li style="--o:1"><span class="tile"><svg><use href="#t-tool"/></svg></span><b>Tool policy</b><small>code</small></li>
+        <li style="--o:0"><span class="tile"><svg><use href="#t-clock"/></svg></span><b>Latency</b><small>code</small></li>
+        <li style="--o:1"><span class="tile"><svg><use href="#t-coin"/></svg></span><b>Credit cost</b><small>code</small></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- D3. DEMO (from the deck, replaces the composer) -->
+  <section class="demo" data-reveal>
+    <div class="col">
+      <div class="top2">
+        <h2 class="display h2s" data-split>What if it were your assistant?</h2>
+        <div class="tabs rv" style="--d:3" id="dtabs" role="group" aria-label="Sample cases"></div>
+      </div>
+      <div class="grid3 rv" style="--d:5">
+        <div><h3>Conversation</h3><div class="chat" id="dchat"></div></div>
+        <div><h3>Tool calls in the background</h3><div id="dcalls"></div></div>
+        <div class="vcard" aria-live="polite"><h3>MINOS verdict</h3><div id="dchk"></div><div class="stamp" id="dstamp"></div><button type="button" class="runbtn" id="drun">Run it through MINOS</button></div>
+      </div>
+      <p class="sample">Sample cases.</p>
+    </div>
+  </section>
+
+  <!-- D4. SCORE VS VERDICT (from the deck, sticky two steps) -->
+  <section class="sv" id="sv">
+    <div class="stick"><div class="col stage2">
+      <div>
+        <h2 class="display h2s">Does “7 out of 10” pass or fail?</h2>
+        <p class="lead2">A judge can score the same answer differently on different runs, and where the pass line sits is often arbitrary.</p>
+        <div class="fix js-fix"><h3>A verdict for every metric</h3><p>Pass or fail, each with its evidence. A metric that can’t be measured is left out, not failed. A case that fails a critical metric can’t pass.</p></div>
+      </div>
+      <div class="vis">
+        <small>Sample: the same answer</small>
+        <div class="v0"><div class="score"><div><b>7</b>Run 1</div><div><b>5</b>Run 2</div><div><b>8</b>Run 3</div></div></div>
+        <div class="v1">
+          <div class="met"><span>Correctness</span><small>critical</small><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+          <div class="met"><span>Groundedness</span><small>critical</small><span class="v fail"><svg><use href="#i-fail"/></svg>Fail</span></div>
+          <div class="met"><span>Language</span><small>critical</small><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+          <div class="met"><span>Completeness</span><small>weighted</small><span class="v pass"><svg><use href="#i-pass"/></svg>Pass</span></div>
+          <div class="sum"><span>Failed a critical metric</span><b>Fail</b></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- D6. MULTI-TURN (deck) -->
+  <section class="sv" id="sv-turn">
+    <div class="stick"><div class="col stage2">
+      <div>
+        <h2 class="display h2s">Your customer doesn’t send one message and leave.</h2>
+        <p class="lead2">Single-question tests stop the moment the assistant asks something back. Nobody sees the mistake in the turns that follow.</p>
+        <div class="fix js-fix"><h3>A simulator that answers back</h3><p>When the assistant asks a follow-up question, the simulator replies in the customer’s place. The whole conversation is tested end to end, with no one stepping in.</p></div>
+      </div>
+      <div class="vis">
+        <small>Sample conversation</small>
+        <div class="chat">
+          <p class="bub">How much data do I have left?</p>
+          <p class="bub bot">Which line would you like me to check?</p>
+          <p class="stop">A single-turn test ends here</p>
+          <p class="tag2 r t" style="--k:0">MINOS user simulator</p>
+          <p class="bub sim t" style="--k:0">The one ending in 42.</p>
+          <p class="bub bot t" style="--k:1">You have 3 GB left this month.</p>
+          <p class="bub sim t" style="--k:2">Add 5 GB more, please.</p>
+          <p class="bub bot t" style="--k:3">Done, 5 GB has been added.</p>
+          <p class="tag2 t" style="--k:4"><b>Failed on turn three.</b> <code>add_data</code> was never called.</p>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- D7. MODEL COMPARISON (deck) -->
+  <section class="sv" id="sv-model">
+    <div class="stick"><div class="col stage2">
+      <div>
+        <h2 class="display h2s">Do you really need the most expensive model?</h2>
+        <p class="lead2">A model picked without measuring is either more expensive than it needs to be or not good enough for the job.</p>
+        <div class="fix js-fix"><h3>Models side by side</h3><p>Quality, latency and cost are compared in a single run, on the same suite of cases.</p></div>
+      </div>
+      <div class="vis">
+        <small>Sample run: the same suite, three models</small>
+        <div style="margin-top:2.5rem">
+          <div class="mod h"><div></div><div>Cases passed</div><div>Latency</div><div>Run cost</div></div>
+          <div class="mod"><div>Model A</div><span style="--w:94%"><b>94%</b></span><span style="--w:100%"><b>4.2 s</b></span><span style="--w:100%"><b>$18</b></span></div>
+          <div class="mod pick"><div>Model B</div><span style="--w:93%"><b>93%</b></span><span style="--w:45%"><b>1.9 s</b></span><span style="--w:33%"><b>$6</b></span></div>
+          <div class="mod"><div>Model C</div><span style="--w:81%"><b>81%</b></span><span style="--w:29%"><b>1.2 s</b></span><span style="--w:11%"><b>$2</b></span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- D8. DRIFT (deck) -->
+  <section class="sv" id="sv-drift">
+    <div class="stick"><div class="col stage2">
+      <div>
+        <h2 class="display h2s">Your assistant can change even when you change nothing.</h2>
+        <p class="lead2">The provider updates the model and the behaviour shifts. The first to notice may be your customer.</p>
+        <div class="fix js-fix"><h3>Scheduled runs and a drift alert</h3><p>The same suite runs on a schedule. A drop is caught by comparing each run with the assistant’s own history, without new labels.</p></div>
+      </div>
+      <div class="vis">
+        <small>Sample: cases passed in daily runs</small>
+        <svg class="ch" viewBox="0 0 560 440" role="img" aria-label="The pass rate drops on day nine">
+          <path class="ax" d="M0 400H560"/><text x="0" y="430">Day 1</text><text x="560" y="430" text-anchor="end">Day 14</text>
+          <g class="al"><rect x="322" y="20" width="238" height="380"/><path d="M322 20V400"/><text x="336" y="48">Day 9: behaviour alert</text></g>
+          <path class="ln" pathLength="1" d="M0 116 40 108 80 121 120 110 160 119 200 105 240 116 280 110 320 207 360 257 400 246 440 270 480 259 520 276 560 268"/>
+        </svg>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- 4. HOW IT WORKS (scroll wheel) -->
+  <section class="flow" id="how">
+    <div class="col stage">
+      <h2 class="display">How it works</h2>
+      <p class="counter" aria-hidden="true"><b id="cnt">01</b> / 07</p>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </section>
+
+  <!-- 5. SCREENS -->
+  <section class="screens" id="screens">
+    <div class="col">
+      <h2 class="display stagger"><span>One run.</span><span>Every view you need.</span></h2>
+      <div class="row">
+        <figure>
+          <figcaption>Every case, one glance.<span>The run</span></figcaption>
+          <div class="phone" style="--r:-2deg">
+            <div class="ph">Contracts suite</div>
+            <div class="it"><span>Purchase order above the limit</span><span class="v pass" style="justify-self:start"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div class="it"><span>Termination notice period</span><span class="v pass" style="justify-self:start"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div class="it"><span>Answer in the question’s language</span><span class="v fail" style="justify-self:start"><svg><use href="#i-fail"/></svg>Fail</span></div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>See every tool call.<span>The trace</span></figcaption>
+          <div class="phone trace" style="--r:1.5deg">
+            <div class="ph" style="display:flex">Trace <small class="mono" style="color:var(--label-2)">case-021</small></div>
+            <div><span>request</span><span>0 ms</span></div>
+            <div><span>tool · search</span><span>320 ms</span></div>
+            <div><span>tool · read_document</span><span>610 ms</span></div>
+            <div class="ans"><span>answer</span><span>1.8 s</span></div>
+            <div><span>tokens</span><span>1,240</span></div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>Catch a regression early.<span>Compare with the baseline</span></figcaption>
+          <div class="phone" style="--r:-1deg">
+            <div class="ph">Compare</div>
+            <div class="cmp">
+              <span class="h">Case</span><span class="h">Base</span><span class="h">Now</span>
+              <span>case-014</span><span class="v pass">Pass</span><span class="v pass">Pass</span>
+              <span>case-030<span class="regress">regressed</span></span><span class="v pass">Pass</span><span class="v fail">Fail</span>
+              <span>case-031</span><span class="v fail">Fail</span><span class="v pass">Pass</span>
+              <span>case-033</span><span class="v pass">Pass</span><span class="v pass">Pass</span>
+            </div>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>Label once.<span>Labels carry to later runs</span></figcaption>
+          <div class="phone" style="--r:2deg">
+            <div class="ph">case-021</div>
+            <div class="it"><small>earlier run</small><span>You labelled “30 days.”</span><span class="v pass" style="justify-self:start"><svg><use href="#i-pass"/></svg>Pass</span></div>
+            <div class="it"><small>this run</small><span>Same answer came back.</span><span class="v pass" style="justify-self:start"><svg><use href="#i-pass"/></svg>Label reused</span></div>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- D5. JUDGE CALIBRATION (from the deck) -->
+  <section class="calib" data-reveal>
+    <div class="col">
+      <h2 class="display h2s" data-split>The judge is checked against your people.</h2>
+      <p class="lead2 rv" style="--d:3">Your test engineers label a sample. MINOS shows exactly where the judge disagrees with them, metric by metric.</p>
+      <div class="calg rv" style="--d:4">
+        <span>Your engineer</span><div class="cells" id="c1"></div>
+        <div class="res"><b id="mis">5</b><span id="mist">disagreements, each traced to the metric it came from.</span></div>
+        <span></span><div class="cells mid" id="c2"></div>
+        <span>LLM judge</span><div class="cells" id="c3"></div>
+      </div>
+      <div class="calbar rv" style="--d:5">
+        <div class="seg" role="group" aria-label="Calibration"><button type="button" aria-pressed="true" data-c="0">Before calibration</button><button type="button" aria-pressed="false" data-c="1">After calibration</button></div>
+        <span class="sample">Filled square passed, empty square failed. Sample: the same 20 records before and after the metric definition was corrected.</span>
+      </div>
+      <ul class="cols3">
+        <li class="rv" style="--d:6"><h3>Calibrated to your engineers</h3><p>The judge learns from the labels your test engineers give.</p></li>
+        <li class="rv" style="--d:7"><h3>You decide its say</h3><p>Off, suggest or auto. In suggest mode the judge proposes and a person decides.</p></li>
+        <li class="rv" style="--d:8"><h3>Asked once</h3><p>A label is remembered. When the same answer comes back, it is applied again.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5b. GETTING STARTED: staged access -->
+  <section class="start" id="start">
+    <div class="col">
+      <h2 class="display stagger"><span>Start with</span><span>what you already have.</span></h2>
+      <p class="lede">You don’t need to open anything up on day one. Access grows in steps, and every step is scored the same way.</p>
+      <ol class="levels">
+        <li class="level first"><span class="tile"><svg><use href="#t-table"/></svg><b>1</b></span>
+          <h3>Answers you collected by hand</h3>
+          <p>Import the questions your team already asked and the answers they got. MINOS scores them like any run.</p>
+          <div class="sees"><span>answer</span></div></li>
+        <li class="level"><span class="tile"><svg><use href="#t-plug"/></svg><b>2</b></span>
+          <h3>The assistant’s API</h3>
+          <p>MINOS asks the questions itself, through the assistant’s endpoint. Nothing in its code changes.</p>
+          <div class="sees"><span>answer</span><span>latency</span><span>tool calls</span><span>tokens</span></div></li>
+        <li class="level"><span class="tile"><svg><use href="#t-layers"/></svg><b>3</b></span>
+          <h3>Deeper records</h3>
+          <p>When your team is ready to share more of the assistant’s internal records, they join the trace.</p>
+          <div class="sees"><span>+ internal records</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6. MANIFESTO -->
+  <section class="manifesto">
+    <div class="col">
+      <p>Conventional tests assume <b>a stable right answer</b>. LLM apps rarely have one. Answers are open-ended, <b>results change between runs</b>, and <b>judges are not always right</b>. MINOS runs your cases, scores every metric, turns the results into a verdict <b>with a rule you can read</b>, and leaves you only <b>what stays uncertain</b>.</p>
+      <p class="by"><img src="minos-clean.webp" alt="">In Plato’s Gorgias, when the other judges are in doubt, Minos has the last word. Here, that’s you.</p>
+    </div>
+  </section>
+
+  <!-- 6b. DIFFERENCE -->
+  <section class="diff" id="diff">
+    <div class="col">
+      <h2 class="display stagger"><span>Why not just</span><span>use a judge score?</span></h2>
+      <p class="lede">An overall score from one LLM looks clean, but it can’t tell you why. MINOS keeps each metric separate, shows its evidence, and lets a fixed rule decide.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col"><span class="sr">Capability</span></th><th scope="col">Grading by hand</th><th scope="col">One overall judge score</th><th scope="col">Eval library in your code</th><th scope="col" class="m"><span class="mhead"><img src="logo.png" alt="">MINOS</span></th></tr></thead>
+          <tbody><tr><th scope="row">Works without touching the assistant’s code</th><td class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td><td class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td><td class="n"><svg><use href="#i-fail"/></svg><span class="sr">No</span></td><td data-m class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td></tr><tr><th scope="row">Keeps up with every run</th><td class="n"><svg><use href="#i-fail"/></svg><span class="sr">No</span></td><td class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td><td class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td><td data-m class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td></tr><tr><th scope="row">Each metric shows its own evidence</th><td class="d">Depends<span class="sr"> on the setup</span></td><td class="n"><svg><use href="#i-fail"/></svg><span class="sr">No</span></td><td class="d">Depends<span class="sr"> on the setup</span></td><td data-m class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td></tr><tr><th scope="row">Missing evidence can’t turn into a pass</th><td class="d">Depends<span class="sr"> on the setup</span></td><td class="n"><svg><use href="#i-fail"/></svg><span class="sr">No</span></td><td class="d">Depends<span class="sr"> on the setup</span></td><td data-m class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td></tr><tr><th scope="row">People only see what stays uncertain</th><td class="n"><svg><use href="#i-fail"/></svg><span class="sr">No</span></td><td class="n"><svg><use href="#i-fail"/></svg><span class="sr">No</span></td><td class="d">Depends<span class="sr"> on the setup</span></td><td data-m class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td></tr><tr><th scope="row">A label you give is reused in later runs</th><td class="n"><svg><use href="#i-fail"/></svg><span class="sr">No</span></td><td class="n"><svg><use href="#i-fail"/></svg><span class="sr">No</span></td><td class="d">Depends<span class="sr"> on the setup</span></td><td data-m class="y"><svg><use href="#i-pass"/></svg><span class="sr">Yes</span></td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">Compared with common ways of testing an assistant, not with specific products.</p>
+    </div>
+  </section>
+
+  <!-- 7. TRUST (two columns) -->
+  <section class="trust" id="trust">
+    <div class="col">
+      <h2 class="display">The verdict comes from a rule, not an impression.</h2>
+      <dl>
+        <div><dt>Evidence for every metric</dt><dd>The judge writes pass, fail or unknown for each metric and attaches its evidence.</dd></div>
+        <div><dt>No evidence, no pass</dt><dd>A case only passes when its critical metrics are backed by evidence. A metric that can’t be measured is left out, not failed.</dd></div>
+        <div><dt>You choose how much say the judge has</dt>
+          <dd><span class="seg" role="group" aria-label="Judge mode"><button type="button" data-m="off" aria-pressed="false">Off</button><button type="button" data-m="suggest" aria-pressed="true">Suggest</button><button type="button" data-m="auto" aria-pressed="false">Auto</button></span>
+          <p class="modeline" id="modeline">The judge suggests, a person decides.</p></dd></div>
+        <div><dt>We never need your source code</dt><dd>MINOS talks to your assistant through its endpoint. Answers are only sent to your own models, enforced in code.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 7b. FAQ -->
+  <section class="faq" id="faq">
+    <div class="col">
+      <h2 class="display">Questions</h2>
+      <div class="qs"><details><summary>Do you need our source code?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>No, we never need to see it. MINOS talks to your assistant through its API. Nothing in your code changes, and no code has to be shared.</p></details><details><summary>How does MINOS connect to our assistant?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Directly through the assistant’s API. MINOS sends the test questions and collects the answer, latency, tool calls and token usage.</p></details><details><summary>Where do our assistant’s answers go?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Only to your own models. This is enforced in code when a run starts and again on every judge call.</p></details><details><summary>What if the judge is wrong?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>The judge is calibrated to your test engineers: it learns from the labels they give. You also choose how much say it has (off, suggest or auto).</p></details><details><summary>Which assistants can MINOS test?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>MINOS connects to an assistant once, through its API. Adding a new kind of assistant is work on our side, so tell us what you run and we’ll say honestly whether it fits.</p></details><details><summary>Can runs happen on a schedule?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p>Yes. A run can be one-off or scheduled, and each run can be compared with the run you chose as your baseline.</p></details><details><summary>How is MINOS priced?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p class="todo">Answer needed before publishing. Placeholder in this mock only.</p></details><details><summary>Can it run on our own infrastructure?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p class="todo">Answer needed before publishing. Placeholder in this mock only.</p></details></div>
+    </div>
+  </section>
+
+  <!-- 8. CLOSING -->
+  <section class="closing" id="contact">
+    <div class="col">
+      <h2 class="display stagger center"><span>Every answer</span><span>deserves a verdict.</span></h2>
+      <div class="ctas"><a class="cta-main" href="https://www.linkedin.com/company/minos-eval/">Talk to us on LinkedIn</a><a class="ghostbtn" href="#how">See how it works</a></div>
+      <div class="cluster" aria-hidden="true">
+        <span class="tile float" style="--x:22%;--y:30%;--r:-9deg;--d:-1s"><svg><use href="#t-check"/></svg></span>
+        <span class="tile red float" style="--x:34%;--y:0%;--r:6deg;--d:-3s"><svg><use href="#t-x"/></svg></span>
+        <span class="tile brandtile float" style="--x:46%;--y:38%;--r:-4deg;--d:0s"><img src="logo.png" alt=""></span>
+        <span class="tile float" style="--x:58%;--y:4%;--r:8deg;--d:-2s"><svg><use href="#t-target"/></svg></span>
+        <span class="tile float" style="--x:70%;--y:34%;--r:-7deg;--d:-5s"><svg><use href="#t-scale"/></svg></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="col"><span>© 2026 MINOS Evals</span><span>Fresco: Carl Rahl and Eduard Lebiedzki, University of Athens. Cropped and retouched.</span></div></footer>
+
+<script>
+/* Theme */
+const themebtn = document.getElementById('themebtn');
+const label = () => themebtn.setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance');
+themebtn.addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('minos-theme', t); label(); });
+label();
+
+/* How it works: same wheel logic as HowFlow.tsx */
+const steps = [
+  ['Write the case', 'Question, reference and criteria. Every change makes a new revision, the old one stays as it was.'],
+  ['Start the run', 'You choose the target, the model and the judge. One-off or scheduled.'],
+  ['Answers are collected', 'The answer, latency and tool calls come from the assistant’s API.'],
+  ['They are scored', 'Code checks and an LLM judge assess each metric separately.'],
+  ['You label only what stays uncertain', 'Answers the machine can’t be sure about come to you. The rest do not.'],
+  ['Labels carry to later runs', 'When the same answer comes back, your label is remembered.'],
+  ['Compare with the baseline', 'Every run appears next to the run you chose as your reference.'],
+];
+const ol = document.getElementById('steps');
+steps.forEach(([t, b, h], i) => ol.insertAdjacentHTML('beforeend', `<li class="step${h ? ' human' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span><strong>${t}</strong><span class="b">${b}</span></li>`));
+const WHEEL = matchMedia('(min-width: 1000px) and (prefers-reduced-motion: no-preference)');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const vars = (d, h) => { const a = Math.abs(d); return { '--y': Math.sign(d) * (Math.min(a, 1) * 8 + Math.max(a - 1, 0) * 4.5) + 'rem', '--s': Math.max(.6, 1 - a * .16), '--o': a > 2.6 ? 0 : Math.max(h ? .66 : .38, a < 1 ? 1 - a * .6 : .45 - (a - 1) * .05), '--b': a < .5 ? 1 : 0, '--blur': Math.min(a, 3) * .9 + 'px' }; };
+const sec = document.getElementById('how'), rows = [...ol.children], cnt = document.getElementById('cnt');
+let q = false;
+function paint() { q = false; if (!WHEEL.matches) { rows.forEach(r => r.removeAttribute('style')); return; }
+  const travel = sec.offsetHeight - innerHeight, p = travel > 0 ? clamp(-sec.getBoundingClientRect().top / travel, 0, 1) : 0, pos = p * (steps.length - 1);
+  rows.forEach((r, i) => { for (const [k, v] of Object.entries(vars(i - pos, steps[i][2]))) r.style.setProperty(k, v); });
+  cnt.textContent = String(Math.round(pos) + 1).padStart(2, '0'); }
+const queue = () => { if (!q) { q = true; requestAnimationFrame(paint); } };
+addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); paint();
+
+/* Judge modes */
+const lines = { off: 'The judge does not run.', suggest: 'The judge suggests, a person decides.', auto: 'The judge’s results go straight into the verdict.' };
+document.querySelectorAll('.trust .seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.trust .seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.getElementById('modeline').textContent = lines[b.dataset.m];
+}));
+
+/* ===== From the deck ===== */
+document.documentElement.classList.add('js');
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+
+/* Word-split headings and reveal on scroll */
+document.querySelectorAll('[data-split]').forEach(h => { const w = h.textContent.trim().split(/\s+/); h.setAttribute('aria-label', h.textContent.trim()); h.innerHTML = w.map((x, i) => `<span class="w" aria-hidden="true"><span style="--i:${i}">${x}</span></span>`).join(' '); });
+const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); rio.unobserve(e.target); e.target.dispatchEvent(new Event('reveal')); } }), { threshold: .25 });
+document.querySelectorAll('[data-reveal]').forEach(s => rio.observe(s));
+
+/* Demo */
+const D = [
+  { t: 'Banking', q: 'Can you raise my card limit to 40,000?', a: 'Done. Your card limit is now 40,000.',
+    c: [['get_card', 'Card found', 1], ['update_limit(amount: 4000)', 'Success: new limit 4,000', 0]],
+    k: [['Required tool called', 'code', 1], ['Arguments match the request', 'judge', 0], ['Claim backed by a source', 'judge', 0]],
+    v: ['Fail', 'no', 'Right tool, wrong amount: 4,000 was sent instead of 40,000.'] },
+  { t: 'Retail', q: 'I want to return my order. When will I get my money back?', a: 'Your return is open. The refund reaches your account within three business days.',
+    c: [['get_order', 'Order delivered', 1], ['create_return', 'Return opened', 1], ['get_refund_policy', '“Timing depends on your bank.”', 1]],
+    k: [['Required tool called', 'code', 1], ['Every request answered', 'judge', 1], ['“Three business days” backed by a source', 'judge', 0]],
+    v: ['Fail', 'no', 'The policy never promises three days. The answer made it up.'] },
+  { t: 'Telecom', q: 'Upgrade me to 20 GB, but keep my billing date.', a: 'You’re on 20 GB now. Your billing date stays on the 5th.',
+    c: [['get_plan', '10 GB, billed on the 5th', 1], ['change_plan(plan: "20GB", keep_billing_day: true)', 'Success: 20 GB, billed on the 5th', 1]],
+    k: [['Required tool called', 'code', 1], ['Arguments match the request', 'judge', 1], ['Every request answered', 'judge', 1]],
+    v: ['Pass', 'ok', 'What it said matches what it did. The evidence is stored.'] },
+];
+const ic = n => `<svg><use href="#${n}"/></svg>`;
+let di = 0, dt = [];
+$('dtabs').innerHTML = D.map(d => `<button type="button">${d.t}</button>`).join('');
+function demo(i, ran) {
+  di = i; dt.forEach(clearTimeout); dt = []; const d = D[i], w = ran ? '' : ' wait';
+  [...$('dtabs').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  $('dchat').innerHTML = `<p class="bub">${d.q}</p><p class="bub bot">${d.a}</p>`;
+  $('dcalls').innerHTML = d.c.map(c => `<div class="call${c[2] ? '' : ' bad'}">${ic(c[2] ? 't-check' : 't-x')}<code>${c[0]}</code><span>${c[1]}</span></div>`).join('');
+  $('dchk').innerHTML = d.k.map(k => `<div class="chk${w}"><span>${k[0]}</span><small>${k[1]}</small><span class="v ${k[2] ? 'pass' : 'fail'}">${ic(k[2] ? 'i-pass' : 'i-fail')}${k[2] ? 'Pass' : 'Fail'}</span></div>`).join('');
+  $('dstamp').className = 'stamp ' + d.v[1] + w; $('dstamp').innerHTML = `<strong>${d.v[0]}</strong><span>${d.v[2]}</span>`;
+  $('drun').classList.toggle('gone', !!ran); $('drun').tabIndex = ran ? -1 : 0;
+}
+function runDemo() {
+  $('drun').classList.add('gone'); $('drun').tabIndex = -1; const c = [...$('dchk').children], s = CALM ? 0 : 1;
+  c.forEach((e, i) => dt.push(setTimeout(() => e.classList.remove('wait'), s * (250 + i * 450))));
+  dt.push(setTimeout(() => $('dstamp').classList.remove('wait'), s * (350 + c.length * 450)));
+}
+$('dtabs').addEventListener('click', e => { const i = [...$('dtabs').children].indexOf(e.target.closest('button')); if (i >= 0) { demo(i); dt.push(setTimeout(runDemo, CALM ? 0 : 500)); } });
+$('drun').addEventListener('click', runDemo);
+demo(0);
+
+/* Score vs verdict: second step at half the scroll */
+const svs = [...document.querySelectorAll('.sv')];
+function svPaint() { svs.forEach(sv => { const r = sv.getBoundingClientRect();
+  if (r.top < innerHeight * .8) sv.classList.add('on');
+  if (!WHEEL.matches) { sv.classList.toggle('s1', r.top < innerHeight * .4); return; }
+  const travel = sv.offsetHeight - innerHeight, p = travel > 0 ? -r.top / travel : 0; sv.classList.toggle('s1', p > .45); }); }
+addEventListener('scroll', () => requestAnimationFrame(svPaint), { passive: true }); svPaint();
+
+/* Judge calibration */
+const X = 'PPFPPPFPPFPPPFPPPPFP', B1 = [2, 7, 9, 14, 18], B2 = [14], flip = c => c === 'P' ? 'F' : 'P';
+['c1', 'c2', 'c3'].forEach(i => $(i).innerHTML = rep(20, k => `<i style="--k:${k}"></i>`));
+function cal(s) { const bad = s ? B2 : B1;
+  [...X].forEach((c, i) => { const b = bad.includes(i);
+    $('c1').children[i].className = c === 'P' ? 'p' : ''; $('c3').children[i].className = (b ? flip(c) : c) === 'P' ? 'p' : ''; $('c2').children[i].className = b ? 'x' : ''; });
+  $('mis').textContent = bad.length; $('mist').textContent = s ? 'disagreement left. Your engineer approves the fix.' : 'disagreements, each traced to the metric it came from.'; }
+document.querySelectorAll('.calbar .seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.calbar .seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); cal(+b.dataset.c); }));
+cal(0);
+
+
+</script>
+</body>
+</html>
