@@ -40,7 +40,7 @@ export interface SiteContent {
     outcome: string;
     sample: string;
   };
-  pillars: { title: string; items: { title: string; body: string }[] };
+  pillars: { title: string; gateLabel: string; items: { title: string; body: string }[] };
   metrics: { title: [string, string]; items: { name: string; by: string }[] };
   demo: {
     title: string;
@@ -148,6 +148,7 @@ const en: SiteContent = {
   },
   pillars: {
     title: 'MINOS looks at the work, not only the answer.',
+    gateLabel: 'Conversations pass through MINOS and leave as pass or fail.',
     items: [
       { title: 'Checks what was done', body: 'Was the required tool called, and the forbidden one not? Code checks, same result every time.' },
       { title: 'Grades what was said', body: 'An LLM judge scores each metric on its own, calibrated to your test engineers.' },
@@ -431,6 +432,7 @@ const tr: SiteContent = {
   },
   pillars: {
     title: 'MINOS yalnızca cevaba değil, yapılan işe de bakar.',
+    gateLabel: 'Konuşmalar MINOS’tan geçer ve geçti ya da kaldı olarak ayrılır.',
     items: [
       { title: 'Yapılanı kontrol eder', body: 'Zorunlu tool çağrıldı mı, yasaklı olan çağrılmadı mı? Kod kontrolleri, her seferinde aynı sonuç.' },
       { title: 'Söyleneni değerlendirir', body: 'LLM judge her metriği ayrı notlar ve test mühendislerinize göre kalibre edilir.' },

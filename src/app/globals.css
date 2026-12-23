@@ -80,7 +80,7 @@ section { padding-block: 8rem; }
 .flow .b { grid-column: 2; color: var(--label-2); }
 .counter { display: none; }
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
-  .flow { height: calc(100svh + 6 * 32svh); padding: 0; }
+  .flow { height: calc(100svh + 6 * 22svh); padding: 0; }
   .flow .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; position: sticky; }
   .flow h2 { position: absolute; top: 6.5rem; }
   .flow .counter { display: block; position: absolute; bottom: 4rem; font: 1rem var(--mono); color: var(--label-2); }
@@ -311,7 +311,7 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
 .sv .js-fix { transition: opacity .6s var(--ease); }
 
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
-  .js .sv { height: 220vh; padding-block: 0; }
+  .js .sv { height: 160vh; padding-block: 0; }
   .js .sv .stick { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
 }
 @media not ((min-width: 1000px) and (prefers-reduced-motion: no-preference)) {
@@ -407,3 +407,11 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
 /* Language link in the header */
 .lang { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; border-radius: 99px; font-size: .8125rem; font-weight: 600; color: var(--label-2); }
 .lang:hover { color: var(--label); background: var(--fill); }
+
+/* Gate (deck) */
+.gatestage { position: relative; margin-top: 3rem; height: 20rem; }
+.gatestage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gatestage .out { position: absolute; right: 0; top: 0; bottom: 0; width: 5rem; }
+.gatestage .out b { position: absolute; right: 0; transform: translateY(-50%); font-size: 1.0625rem; font-weight: 650; }
+.gatestage .out b.f { color: var(--red); }
+@media (max-width: 860px) { .gatestage { height: 14rem; } }

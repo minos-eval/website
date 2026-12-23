@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { CONTACT_EMAIL, LINKEDIN_URL, localePath, locales, type SiteContent } from '@/content/site';
 import { withBase } from '@/lib/base-path';
-import { Calibration, Demo, JudgeModes, PageEffects, ThemeButton } from './interactive';
+import { Calibration, Demo, GateCanvas, JudgeModes, PageEffects, ThemeButton } from './interactive';
 import { SPRITE } from './sprite';
 
 const v = (n: number | string, k = '--d') => ({ [k]: n }) as CSSProperties;
@@ -185,6 +185,7 @@ export function Landing({ c }: { c: SiteContent }) {
         <section className="gate" data-reveal>
           <div className="col">
             <Split text={c.pillars.title} />
+            <GateCanvas label={c.pillars.gateLabel} pass={c.verdict.pass} fail={c.verdict.fail} />
             <ul className="cols3">
               {c.pillars.items.map((it, i) => (
                 <li key={it.title} className="rv" style={v(4 + i * 2)}>

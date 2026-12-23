@@ -285,3 +285,114 @@ export function JudgeModes({ label, modes }: { label: string; modes: SiteContent
     </>
   );
 }
+
+/** The deck's gate: conversations enter from the left, pass through the axe and leave as pass or fail. */
+export function GateCanvas({ label, pass, fail }: { label: string; pass: string; fail: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current!;
+    const cx = cv.getContext('2d')!;
+    const SEQ = 'PPFPPFPPPFPPFPPF';
+    const LANE = { P: 0.2, F: 0.8 } as const;
+    const blades = ['M7-25 44-30Q50 0 44 30L7 25Z', 'M48-30.5 57-32Q64 0 57 32L48 30.5Q54 0 48-30.5Z'].map((d) => new Path2D(d));
+    const ez = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x));
+    let raf = 0;
+    const t0 = performance.now() - 5200;
+    const bubble = (x: number, y: number, s: number, fill: string | null, stroke: string) => {
+      const r = s * 0.45;
+      cx.beginPath();
+      cx.roundRect(x - s * 0.8, y - s * 0.55, s * 1.6, s * 1.1, [r, r, r, s * 0.08]);
+      if (fill) {
+        cx.fillStyle = fill;
+        cx.fill();
+      } else {
+        cx.lineWidth = s * 0.1;
+        cx.strokeStyle = stroke;
+        cx.stroke();
+      }
+    };
+    const draw = (now: number) => {
+      const st = getComputedStyle(document.documentElement);
+      const L = st.getPropertyValue('--label').trim();
+      const R = st.getPropertyValue('--red').trim();
+      const D = st.getPropertyValue('--label-2').trim();
+      const BG = st.getPropertyValue('--bg').trim();
+      const dpr = devicePixelRatio || 1;
+      const w = cv.clientWidth;
+      const h = cv.clientHeight;
+      if (!w) return;
+      if (cv.width !== Math.round(w * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.clearRect(0, 0, w, h);
+      const g = w * 0.5;
+      const s = Math.min(h * 0.1, 24, w * 0.04);
+      const n = 16;
+      const T = (now - t0) / 10000;
+      const end = w - 5.5 * 16;
+      let hit = 0;
+      for (let i = 0; i < n; i++) {
+        const p = (((T + i / n) % 1) + 1) % 1;
+        const k = SEQ[i] as 'P' | 'F';
+        const y0 = h * (0.14 + 0.72 * (((i * 5) % n) / n));
+        const half = (g + s) / (end + s);
+        if (p < half) {
+          const q = p / half;
+          bubble(-s + (g + s) * q, y0 + (h * 0.5 - y0) * ez((q - 0.45) / 0.55), s, null, D);
+        } else {
+          const q = (p - half) / (1 - half);
+          if (q < 0.09) hit = Math.max(hit, 1 - q / 0.09);
+          cx.globalAlpha = q > 0.86 ? (1 - q) / 0.14 : 1;
+          bubble(g + (end - g) * q, h * 0.5 + (h * LANE[k] - h * 0.5) * ez(q / 0.55), s, k === 'P' ? L : R, L);
+          cx.globalAlpha = 1;
+        }
+      }
+      cx.fillStyle = L;
+      cx.fillRect(g - h * 0.017, 0, h * 0.034, h);
+      const z = Math.min(h / 135, w / 440) * (1 + hit * 0.05);
+      for (const dir of [-1, 1]) {
+        cx.save();
+        cx.translate(g, h * 0.5);
+        cx.scale(z * dir, z);
+        cx.fillStyle = dir < 0 ? L : R;
+        cx.strokeStyle = BG;
+        cx.lineWidth = 3;
+        for (const b of blades) {
+          cx.stroke(b);
+          cx.fill(b);
+        }
+        cx.restore();
+      }
+    };
+    const loop = (t: number) => {
+      draw(t);
+      raf = requestAnimationFrame(loop);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) reduced() ? draw(t0 + 5200) : (raf = requestAnimationFrame(loop));
+    });
+    io.observe(cv);
+    const still = () => reduced() && draw(t0 + 5200);
+    addEventListener('resize', still);
+    const themeWatch = new MutationObserver(still);
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      themeWatch.disconnect();
+      removeEventListener('resize', still);
+    };
+  }, []);
+  return (
+    <div className="gatestage rv" style={{ '--d': 3 } as CSSProperties}>
+      <canvas ref={ref} role="img" aria-label={label} />
+      <div className="out" aria-hidden="true">
+        <b style={{ top: '20%' }}>{pass}</b>
+        <b className="f" style={{ top: '80%' }}>{fail}</b>
+      </div>
+    </div>
+  );
+}
