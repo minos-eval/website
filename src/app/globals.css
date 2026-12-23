@@ -3,7 +3,7 @@
   --bg: #121214; --bg-2: #18181b; --cell: #1e1e21; --cell-2: #26262a;
   --label: #e9e9eb; --label-2: #a1a1a6; --label-dim: rgba(235,235,245,.52);
   --line: rgba(255,255,255,.1); --fill: rgba(255,255,255,.08);
-  --red: #ff5f6d; --red-tint: rgba(255,95,109,.16);
+  --red: #c8102e; --red-tint: rgba(200,16,46,.2);
   --amber: #ffb340; --amber-tint: rgba(255,179,64,.15);
   --pass: #e9e9eb; --pass-tint: rgba(255,255,255,.12);
   --shadow: 0 30px 60px -24px rgba(0,0,0,.9);
@@ -338,7 +338,7 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
 .cover .motto em { font-style: normal; }
 .cover .hbtns { margin-top: 2.25rem; }
 .axewrap { position: relative; align-self: stretch; }
-.pole { position: absolute; left: 50%; top: 0; bottom: 3rem; width: 1.5rem; margin-left: -.75rem; border-radius: 0 0 .75rem .75rem; background: var(--label); transform-origin: top; }
+.pole { position: absolute; left: 50%; top: 20%; bottom: 3rem; width: 1.5rem; margin-left: -.75rem; border-radius: .75rem; background: var(--label); transform-origin: top; }
 .axe { position: absolute; left: 50%; top: 42%; width: min(30rem, 100%); translate: -50% -50%; overflow: visible; }
 .axe .l { fill: var(--label); } .axe .r { fill: var(--red); }
 .axe .l, .axe .r { stroke: var(--bg); stroke-width: 2.5; }
