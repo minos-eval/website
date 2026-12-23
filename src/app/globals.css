@@ -65,12 +65,6 @@ section { padding-block: 8rem; }
 @keyframes bob { to { translate: 0 -10px; rotate: calc(var(--r, 0deg) * -.5); } }
 
 /* ===== Metric tiles row ("Bring your own sub") ===== */
-.metrics .row { margin-top: 4rem; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1rem; }
-.metrics li { display: grid; justify-items: center; gap: .3rem; text-align: center; translate: 0 calc(var(--o) * 2rem); }
-.metrics .tile { width: 4.5rem; height: 4.5rem; border-radius: 22px; margin-bottom: .5rem; }
-.metrics .tile svg { width: 1.9rem; height: 1.9rem; }
-.metrics b { font-size: .875rem; font-weight: 600; }
-.metrics small { font: .75rem var(--mono); color: var(--label-2); }
 
 /* ===== How it works: scroll wheel (kept from the current site) ===== */
 .flow h2 { font-size: clamp(2.5rem, 5vw, 3.75rem); }
@@ -196,7 +190,6 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
   .levels { grid-template-columns: 1fr; gap: 3rem; } .levels::before { display: none; }
   section { padding-block: 5.5rem; }
   .top nav { display: none; }
-  .metrics .row { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 3rem; }
   .screens .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
@@ -208,8 +201,6 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
 @media (max-width: 560px) {
   .mod { grid-template-columns: 4.25rem repeat(3, minmax(0, 1fr)); gap: 0 .75rem; font-size: .875rem; } .mod b { white-space: nowrap; }
   .top .col { gap: .35rem; width: calc(100% - 1rem); padding-left: 1rem; height: 3.5rem; } .contactpill { padding: 0 .85rem; min-height: 2.5rem; }
-  .metrics .row { gap: .5rem; } .metrics .tile { width: 3.5rem; height: 3.5rem; border-radius: 18px; } .metrics .tile svg { width: 1.5rem; height: 1.5rem; }
-  .metrics b { font-size: .75rem; overflow-wrap: anywhere; } .metrics li { min-width: 0; }
   .screens .row { grid-template-columns: 1fr; }
   .closing .ctas { flex-direction: column; }
 }

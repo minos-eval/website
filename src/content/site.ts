@@ -41,7 +41,6 @@ export interface SiteContent {
     sample: string;
   };
   pillars: { title: string; gateLabel: string; items: { title: string; body: string }[] };
-  metrics: { title: [string, string]; items: { name: string; by: string }[] };
   demo: {
     title: string;
     tabsLabel: string;
@@ -144,19 +143,6 @@ const en: SiteContent = {
       { title: 'Checks what was done', body: 'Was the required tool called, and the forbidden one not? Code checks, same result every time.' },
       { title: 'Grades what was said', body: 'An LLM judge scores each metric on its own, calibrated to your test engineers.' },
       { title: 'Keeps the evidence', body: 'Every verdict is stored with the answer, the tool calls and the reason behind it.' },
-    ],
-  },
-  metrics: {
-    title: ['Code checks.', 'An LLM judge.'],
-    items: [
-      { name: 'Correctness', by: 'judge' },
-      { name: 'Groundedness', by: 'judge' },
-      { name: 'Language', by: 'judge' },
-      { name: 'Completeness', by: 'judge' },
-      { name: 'Instructions', by: 'judge' },
-      { name: 'Tool policy', by: 'code' },
-      { name: 'Latency', by: 'code' },
-      { name: 'Credit cost', by: 'code' },
     ],
   },
   demo: {
@@ -411,19 +397,6 @@ const tr: SiteContent = {
       { title: 'Yapılanı kontrol eder', body: 'Zorunlu tool çağrıldı mı, yasaklı olan çağrılmadı mı? Kod kontrolleri, her seferinde aynı sonuç.' },
       { title: 'Söyleneni değerlendirir', body: 'LLM judge her metriği ayrı notlar ve test mühendislerinize göre kalibre edilir.' },
       { title: 'Kanıtı saklar', body: 'Her karar cevap, tool çağrıları ve gerekçesiyle birlikte kaydedilir.' },
-    ],
-  },
-  metrics: {
-    title: ['Kod kontrolleri.', 'Bir LLM judge.'],
-    items: [
-      { name: 'Doğruluk', by: 'judge' },
-      { name: 'Kaynağa dayanma', by: 'judge' },
-      { name: 'Dil', by: 'judge' },
-      { name: 'Eksiksizlik', by: 'judge' },
-      { name: 'Talimatlar', by: 'judge' },
-      { name: 'Tool politikası', by: 'kod' },
-      { name: 'Gecikme', by: 'kod' },
-      { name: 'Kredi maliyeti', by: 'kod' },
     ],
   },
   demo: {

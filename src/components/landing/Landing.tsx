@@ -67,7 +67,6 @@ function Feature({ id, f, children }: { id: string; f: { title: string; lead: st
   );
 }
 
-const TILES = ['t-target', 't-quote', 't-globe', 't-list', 't-steps', 't-tool', 't-clock', 't-coin'];
 
 export function Landing({ c }: { c: SiteContent }) {
   const other = locales.find((l) => l !== c.locale)!;
@@ -194,23 +193,6 @@ export function Landing({ c }: { c: SiteContent }) {
             <p className="sample" style={{ marginTop: '1rem' }}>
               {c.problem.sample}
             </p>
-          </div>
-        </section>
-
-        <section className="metrics">
-          <div className="col">
-            <Stagger lines={c.metrics.title} />
-            <ul className="row">
-              {c.metrics.items.map((m, i) => (
-                <li key={m.name} style={v(i % 2, '--o')}>
-                  <span className="tile">
-                    <Icon id={TILES[i]} />
-                  </span>
-                  <b>{m.name}</b>
-                  <small>{m.by}</small>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
