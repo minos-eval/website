@@ -6,38 +6,29 @@ const locales = ['tr', 'en'] as const;
 describe('site content', () => {
   test.each(locales)('%s has the fixed section shape', (locale) => {
     const c = content[locale];
-    expect(c.nav.map((item) => item.id)).toEqual(['problem', 'how', 'rule', 'minos', 'data']);
+    expect(c.nav.map((item) => item.id)).toEqual(['how', 'screens', 'start', 'diff', 'faq']);
     expect(c.how.steps).toHaveLength(7);
     expect(c.how.steps.findIndex((step) => step.human)).toBe(4);
-    expect(c.rule.statements).toHaveLength(4);
-    expect(c.modes.items).toHaveLength(3);
+    expect(c.demo.cases).toHaveLength(3);
+    expect(c.trust.modes.map((m) => m.id)).toEqual(['off', 'suggest', 'auto']);
   });
 
-  test('tr hero copy is the approved line', () => {
-    expect(content.tr.hero.title).toBe('Her yapay zekâ yargıcıyla yüzleşmek zorundadır.');
+  test('both locales line up item for item', () => {
+    const shape = (value: unknown): unknown =>
+      Array.isArray(value) ? value.map(shape) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)])) : typeof value;
+    const { locale: _a, ...en } = content.en;
+    const { locale: _b, ...tr } = content.tr;
+    expect(shape(tr)).toEqual(shape(en));
   });
 
-  test('en hero copy is the approved line', () => {
-    expect(content.en.hero.title).toBe('Every AI Must Face Its Judge.');
+  test('hero lines are the approved ones', () => {
+    expect([...content.en.hero.title, content.en.hero.accent].join(' ')).toBe('Every AI must face its judge.');
+    expect([...content.tr.hero.title, content.tr.hero.accent].join(' ')).toBe('Her yapay zekâ yargıcıyla yüzleşmek zorundadır.');
   });
 
-  test.each(locales)('%s problem has three points', (locale) => {
-    expect(content[locale].problem.items).toHaveLength(3);
-  });
-
-  test('en problem copy is the approved text', () => {
-    const problem = content.en.problem;
-    expect(problem.title).toBe('Conventional tests assume a stable right answer. LLM apps rarely have one.');
-    expect(problem.items.map((item) => item.title)).toEqual([
-      'Many valid answers',
-      'Results change between runs',
-      'Judges are not always right',
-    ]);
-  });
-
-  test.each(locales)('%s avoids banned claims', (locale) => {
+  test.each(locales)('%s avoids banned claims and placeholders', (locale) => {
     const text = JSON.stringify(content[locale]).toLowerCase();
-    for (const banned of ['black box', 'kara kutu', 'her llm', 'any llm', '0.7', '0,7', 'havayolu', 'airline', 'uçuş', 'flight']) {
+    for (const banned of ['black box', 'kara kutu', 'her llm', 'any llm', '0.7', '0,7', 'havayolu', 'airline', 'uçuş', 'flight', 'needs review', 'placeholder', 'before publishing', 'pricing', 'fiyat', 'infrastructure', 'altyapı']) {
       expect(text).not.toContain(banned);
     }
   });
@@ -50,9 +41,10 @@ describe('site content', () => {
     expect(content[locale].credit.mural).toContain('Eduard Lebiedzki');
   });
 
-  test.each(locales)('%s keeps product terms and labels the sample', (locale) => {
-    const example = content[locale].rule.example;
-    expect(example.verdict.value).toContain('needs review');
-    expect(['Örnek', 'Sample']).toContain(example.tag);
+  test.each(locales)('%s labels every sample', (locale) => {
+    const c = content[locale];
+    for (const sample of [c.problem.sample, c.demo.sample, c.score.sample, c.turns.sample, c.models.sample, c.drift.sample, c.calibration.legend]) {
+      expect(sample).toMatch(/sample|örnek/i);
+    }
   });
 });

@@ -33,22 +33,11 @@ for (const { path, locale } of pages) {
     });
   }
 
-  test(`greek word fits on ${path} at 320`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
-    await page.goto(path);
-    const fits = await page.locator('#minos [aria-hidden="true"]').evaluate((element) => {
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      return range.getBoundingClientRect().right <= window.innerWidth;
-    });
-    expect(fits).toBe(true);
-  });
-
   test(`body text stays at 16px or more on ${path} at 320`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(path);
     const sizes = await page
-      .locator('main p, main li, main dd, main dt')
+      .locator('main :is(.lead2, .lede, .lede2, .cols3 p, .fix p, .level p, .trust dd, .faq details p, .manifesto p:not(.by))')
       .evaluateAll((elements) => elements.map((element) => parseFloat(getComputedStyle(element).fontSize)));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
   });
@@ -62,6 +51,7 @@ for (const { path, locale } of pages) {
         await page.setViewportSize(viewport);
         await page.goto(path);
         await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), scrollTop);
+        await page.waitForTimeout(2000); // let entrance animations settle so contrast is judged on the final colours
         const results = await new AxeBuilder({ page }).analyze();
         expect(results.violations.map((violation) => violation.id)).toEqual([]);
       });

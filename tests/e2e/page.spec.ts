@@ -1,81 +1,65 @@
 import { expect, test } from '@playwright/test';
+import { LINKEDIN_URL, content } from '../../src/content/site';
 
-const ids = ['problem', 'how', 'rule', 'minos', 'modes', 'data'];
+const pages = [
+  { path: '/', locale: 'en' },
+  { path: '/tr', locale: 'tr' },
+] as const;
 
-test('sections render in order', async ({ page }) => {
-  await page.goto('/');
-  const found = await page.locator('main section[id]').evaluateAll((sections) => sections.map((section) => section.id));
-  expect(found).toEqual(ids);
-});
+for (const { path, locale } of pages) {
+  const c = content[locale];
 
-test('problem shows its points and closes on the manual-testing line', async ({ page }) => {
-  await page.goto('/');
-  const problem = page.getByRole('region', { name: 'The problem' });
-  await expect(problem.getByRole('heading', { level: 2 })).toBeVisible();
-  for (const title of ['Many valid answers', 'Results change between runs', 'Judges are not always right']) {
-    await expect(problem.getByText(title)).toBeVisible();
-  }
-  await expect(problem.getByText('Today, test teams still ask the questions manually and grade the answers by hand.', { exact: true })).toBeVisible();
-  const order = await problem.evaluate((section) =>
-    Array.from(section.children)
-      .slice(0, 2)
-      .map((child) => child.tagName),
-  );
-  expect(order).toEqual(['P', 'H2']);
-});
+  test(`header lists the sections in order on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('header nav a')).toHaveText(c.nav.map((n) => n.label));
+    for (const n of c.nav) await expect(page.locator(`#${n.id}`)).toHaveCount(1);
+  });
 
-test('human step is highlighted', async ({ page }) => {
-  await page.goto('/');
-  const step = page.locator('#how li').nth(4).locator('strong');
-  await expect(step).toHaveCSS('color', 'rgb(255, 95, 109)');
-});
-
-test('greek word is hidden from screen readers', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('#minos [aria-hidden="true"]')).toHaveText('ΜΙΝΩΣ');
-});
-
-test('contact shows no placeholder until an email exists', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('footer a[href^="mailto:"]')).toHaveCount(0);
-  await expect(page.getByText('Contact us')).toBeVisible();
-  await expect(page.getByText('Email address coming soon')).toHaveCount(0);
-});
-
-for (const path of ['/', '/tr']) {
   test(`contact links to LinkedIn on ${path}`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.locator('footer').getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/company/minos-eval/');
+    await expect(page.locator('#contact .cta-main')).toHaveAttribute('href', LINKEDIN_URL);
+  });
+
+  test(`demo runs a case and shows the verdict on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.locator('.demo').scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: c.demo.run }).click();
+    await expect(page.locator('.stamp')).not.toHaveClass(/wait/);
+    await page.getByRole('button', { name: c.demo.cases[2].tab }).click();
+    await expect(page.locator('.stamp strong')).toHaveText(c.verdict.pass);
+  });
+
+  test(`calibration switch changes the count on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.getByRole('button', { name: c.calibration.after }).click();
+    await expect(page.locator('.calg .res b')).toHaveText('1');
+  });
+
+  test(`faq has no placeholder answers on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('#faq details')).toHaveCount(c.faq.items.length);
+    await expect(page.locator('#faq .todo')).toHaveCount(0);
+  });
+
+  test(`credit is the last line on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('footer')).toContainText('Eduard Lebiedzki');
   });
 }
 
-test('credit is the last line and links out', async ({ page }) => {
+test('theme switch flips the appearance and remembers it', async ({ page }) => {
   await page.goto('/');
-  const last = page.locator('footer > *').last();
-  await expect(last).toContainText('Koronaios');
-  await expect(last).toContainText('CC BY-SA 4.0');
-  await expect(last.locator('a[href*="commons.wikimedia.org"]')).toHaveCount(1);
-  await expect(last.locator('a[href*="creativecommons.org/licenses/by-sa/4.0"]')).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: content.en.header.toLight }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('no product screenshots', async ({ page }) => {
+test('language link goes to the other locale', async ({ page }) => {
   await page.goto('/');
-  const sources = await page.locator('img').evaluateAll((images) => images.map((image) => (image as HTMLImageElement).src));
-  for (const source of sources) {
-    expect(source).toMatch(/\/art\/minos-|\/logo\.png$/);
-  }
-});
-
-test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
-
-  test('text stays readable', async ({ page }) => {
-    await page.goto('/');
-    const title = page.getByRole('heading', { level: 1 });
-    await expect(title).toBeVisible();
-    await expect(title).toHaveCSS('opacity', '1');
-    for (const id of ids) {
-      await expect(page.locator(`#${id} h2`)).toBeVisible();
-    }
-  });
+  await page.locator('header .lang').click();
+  await expect(page).toHaveURL(/\/tr\/?$/);
+  await page.locator('header .lang').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

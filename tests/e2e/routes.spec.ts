@@ -10,8 +10,8 @@ test('tr route uses lang=tr', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
 });
 
-test('painting assets are served', async ({ request }) => {
-  for (const path of ['/art/minos-clean.webp', '/art/minos-kumas.webp', '/art/og.jpg']) {
+test('image assets are served', async ({ request }) => {
+  for (const path of ['/art/minos-clean.webp', '/art/og.jpg', '/logo.png']) {
     expect((await request.get(path)).status()).toBe(200);
   }
 });
