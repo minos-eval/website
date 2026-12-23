@@ -106,10 +106,10 @@ export function Landing({ c }: { c: SiteContent }) {
           <div className="col cgrid">
             <div className="ctext">
               <h1 className="display" aria-label={`${c.hero.title.join(' ')} ${c.hero.accent}`}>
-                {[...c.hero.title, c.hero.accent].map((word, i, all) => (
+                {[...c.hero.title, ...c.hero.accent.split(' ')].map((word, i) => (
                   <span key={i} aria-hidden="true">
                     <span className="w">
-                      <span style={v(i, '--i')}>{i === all.length - 1 ? <em>{word}</em> : word}</span>
+                      <span style={v(i, '--i')}>{word}</span>
                     </span>{' '}
                   </span>
                 ))}
