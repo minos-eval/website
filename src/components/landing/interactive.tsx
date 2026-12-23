@@ -268,24 +268,6 @@ export function Calibration({ k }: { k: SiteContent['calibration'] }) {
   );
 }
 
-export function JudgeModes({ label, modes }: { label: string; modes: SiteContent['trust']['modes'] }) {
-  const [mode, setMode] = useState<string>('suggest');
-  return (
-    <>
-      <span className="seg" role="group" aria-label={label}>
-        {modes.map((m) => (
-          <button key={m.id} type="button" aria-pressed={m.id === mode} onClick={() => setMode(m.id)}>
-            {m.name}
-          </button>
-        ))}
-      </span>
-      <p className="modeline" aria-live="polite">
-        {modes.find((m) => m.id === mode)!.line}
-      </p>
-    </>
-  );
-}
-
 /** The deck's gate: conversations enter from the left, pass through the axe and leave as pass or fail. */
 export function GateCanvas({ label, pass, fail }: { label: string; pass: string; fail: string }) {
   const ref = useRef<HTMLCanvasElement>(null);

@@ -147,16 +147,6 @@ section { padding-block: 8rem; }
 .manifesto .by img { width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; object-position: 50% 15%; }
 
 /* ===== Trust: two columns ("fork it") ===== */
-.trust .col { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
-.trust h2 { font-size: clamp(2.5rem, 5vw, 3.75rem); }
-.trust dl { display: grid; gap: 1.75rem; padding-top: .75rem; }
-.trust dt { font-weight: 600; }
-.trust dd { color: var(--label-2); margin-top: .3rem; }
-.trust .seg { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); margin-top: .7rem; }
-.trust .seg button { min-height: 2rem; padding: 0 .9rem; border: 0; border-radius: 7px; background: transparent; color: var(--label); font: 500 .875rem -apple-system, sans-serif; cursor: pointer; }
-.trust .seg button[aria-pressed="true"] { background: var(--cell-2); box-shadow: 0 1px 3px rgba(0,0,0,.2); font-weight: 600; }
-[data-theme="light"] .trust .seg button[aria-pressed="true"] { background: #fff; }
-.trust .modeline { margin-top: .5rem; color: var(--label-2); font-size: .9375rem; min-height: 1.5em; }
 
 /* ===== Difference table ===== */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -208,7 +198,6 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
   .top nav { display: none; }
   .metrics .row { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 3rem; }
   .screens .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .trust .col { grid-template-columns: 1fr; gap: 2rem; }
 }
 @media (max-width: 700px) {
   .diff table { min-width: 36rem; font-size: .875rem; }

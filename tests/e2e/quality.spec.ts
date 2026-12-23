@@ -37,7 +37,7 @@ for (const { path, locale } of pages) {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(path);
     const sizes = await page
-      .locator('main :is(.lead2, .lede, .lede2, .cols3 p, .fix p, .level p, .trust dd, .faq details p, .manifesto p:not(.by))')
+      .locator('main :is(.lead2, .lede, .lede2, .cols3 p, .fix p, .level p, .faq details p, .manifesto p:not(.by))')
       .evaluateAll((elements) => elements.map((element) => parseFloat(getComputedStyle(element).fontSize)));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
   });

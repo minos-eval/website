@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { CONTACT_EMAIL, LINKEDIN_URL, localePath, locales, type SiteContent } from '@/content/site';
 import { withBase } from '@/lib/base-path';
-import { Calibration, Demo, GateCanvas, JudgeModes, PageEffects, ThemeButton } from './interactive';
+import { Calibration, Demo, GateCanvas, PageEffects, ThemeButton } from './interactive';
 import { SPRITE } from './sprite';
 
 const v = (n: number | string, k = '--d') => ({ [k]: n }) as CSSProperties;
@@ -509,32 +509,6 @@ export function Landing({ c }: { c: SiteContent }) {
             <p className="note" data-swipe={c.diff.swipe}>
               {c.diff.note}
             </p>
-          </div>
-        </section>
-
-        <section className="trust" id="trust">
-          <div className="col">
-            <h2 className="display">{c.trust.title}</h2>
-            <dl>
-              {c.trust.items.slice(0, 2).map((it) => (
-                <div key={it.title}>
-                  <dt>{it.title}</dt>
-                  <dd>{it.body}</dd>
-                </div>
-              ))}
-              <div>
-                <dt>{c.trust.modesTitle}</dt>
-                <dd>
-                  <JudgeModes label={c.trust.modesLabel} modes={c.trust.modes} />
-                </dd>
-              </div>
-              {c.trust.items.slice(2).map((it) => (
-                <div key={it.title}>
-                  <dt>{it.title}</dt>
-                  <dd>{it.body}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </section>
 

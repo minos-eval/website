@@ -10,7 +10,6 @@ describe('site content', () => {
     expect(c.how.steps).toHaveLength(7);
     expect(c.how.steps.findIndex((step) => step.human)).toBe(4);
     expect(c.demo.cases).toHaveLength(3);
-    expect(c.trust.modes.map((m) => m.id)).toEqual(['off', 'suggest', 'auto']);
   });
 
   test('both locales line up item for item', () => {

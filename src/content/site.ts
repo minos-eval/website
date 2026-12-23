@@ -96,13 +96,6 @@ export interface SiteContent {
     note: string;
     swipe: string;
   };
-  trust: {
-    title: string;
-    items: { title: string; body: string }[];
-    modesTitle: string;
-    modesLabel: string;
-    modes: { id: 'off' | 'suggest' | 'auto'; name: string; line: string }[];
-  };
   faq: { title: string; items: { q: string; a: string }[] };
   close: { title: [string, string]; primary: string; secondary: string };
   credit: { copyright: string; mural: string };
@@ -360,21 +353,6 @@ const en: SiteContent = {
     ],
     note: 'Compared with common ways of testing an assistant, not with specific products.',
     swipe: 'Swipe to compare.',
-  },
-  trust: {
-    title: 'The verdict comes from a rule, not an impression.',
-    items: [
-      { title: 'Evidence for every metric', body: 'The judge writes pass, fail or unknown for each metric and attaches its evidence.' },
-      { title: 'No evidence, no pass', body: 'A case only passes when its critical metrics are backed by evidence. A metric that can’t be measured is left out, not failed.' },
-      { title: 'We never need your source code', body: 'MINOS talks to your assistant through its endpoint. Answers are only sent to your own models, enforced in code.' },
-    ],
-    modesTitle: 'You choose how much say the judge has',
-    modesLabel: 'Judge mode',
-    modes: [
-      { id: 'off', name: 'Off', line: 'The judge does not run.' },
-      { id: 'suggest', name: 'Suggest', line: 'The judge suggests, a person decides.' },
-      { id: 'auto', name: 'Auto', line: 'The judge’s results go straight into the verdict.' },
-    ],
   },
   faq: {
     title: 'Questions',
@@ -643,21 +621,6 @@ const tr: SiteContent = {
     ],
     note: 'Belirli ürünlerle değil, bir asistanı test etmenin yaygın yollarıyla karşılaştırılmıştır.',
     swipe: 'Karşılaştırmak için kaydırın.',
-  },
-  trust: {
-    title: 'Karar bir izlenimden değil, bir kuraldan gelir.',
-    items: [
-      { title: 'Her metrik için kanıt', body: 'Judge her metrik için geçti, kaldı ya da bilinmiyor yazar ve kanıtını ekler.' },
-      { title: 'Kanıt yoksa geçmek de yok', body: 'Bir vaka ancak kritik metrikleri kanıtla desteklendiğinde geçer. Ölçülemeyen metrik kaldı sayılmaz, hesaba katılmaz.' },
-      { title: 'Kaynak kodunuza hiçbir zaman ihtiyacımız olmaz', body: 'MINOS asistanınızla endpoint’i üzerinden konuşur. Cevaplar yalnızca sizin kendi modellerinize gönderilir; bu kodla zorunlu tutulur.' },
-    ],
-    modesTitle: 'Judge’ın ne kadar söz sahibi olacağını siz seçersiniz',
-    modesLabel: 'Judge modu',
-    modes: [
-      { id: 'off', name: 'Kapalı', line: 'Judge çalışmaz.' },
-      { id: 'suggest', name: 'Öneri', line: 'Judge önerir, karar bir insanındır.' },
-      { id: 'auto', name: 'Otomatik', line: 'Judge’ın sonuçları doğrudan karara yansır.' },
-    ],
   },
   faq: {
     title: 'Sorular',
