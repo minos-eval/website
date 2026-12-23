@@ -105,7 +105,6 @@ export function Landing({ c }: { c: SiteContent }) {
         <section className="hero2 cover">
           <div className="col cgrid">
             <div className="ctext">
-              <p className="kick rv0">{c.hero.kicker}</p>
               <h1 className="display" aria-label={`${c.hero.title.join(' ')} ${c.hero.accent}`}>
                 {[...c.hero.title, c.hero.accent].map((word, i, all) => (
                   <span key={i} aria-hidden="true">
