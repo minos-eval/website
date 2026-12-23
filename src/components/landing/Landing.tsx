@@ -140,6 +140,21 @@ export function Landing({ c }: { c: SiteContent }) {
           </div>
         </section>
 
+        <section className="gate" data-reveal>
+          <div className="col">
+            <Split text={c.pillars.title} />
+            <GateCanvas label={c.pillars.gateLabel} pass={c.verdict.pass} fail={c.verdict.fail} />
+            <ul className="cols3">
+              {c.pillars.items.map((it, i) => (
+                <li key={it.title} className="rv" style={v(4 + i * 2)}>
+                  <h3>{it.title}</h3>
+                  <p>{it.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* Problem: what it said vs what happened */}
         <section className="prob" id="problem" data-reveal>
           <div className="col">
@@ -178,21 +193,6 @@ export function Landing({ c }: { c: SiteContent }) {
             <p className="sample" style={{ marginTop: '1rem' }}>
               {c.problem.sample}
             </p>
-          </div>
-        </section>
-
-        <section className="gate" data-reveal>
-          <div className="col">
-            <Split text={c.pillars.title} />
-            <GateCanvas label={c.pillars.gateLabel} pass={c.verdict.pass} fail={c.verdict.fail} />
-            <ul className="cols3">
-              {c.pillars.items.map((it, i) => (
-                <li key={it.title} className="rv" style={v(4 + i * 2)}>
-                  <h3>{it.title}</h3>
-                  <p>{it.body}</p>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
