@@ -114,8 +114,9 @@ export function Landing({ c }: { c: SiteContent }) {
                   </span>
                 ))}
               </h1>
-              <p className="lede2 rv0" style={v(6)}>
-                {c.hero.lead}
+              <p className="motto rv0" style={v(6)}>
+                {c.hero.motto.slice(0, c.hero.motto.lastIndexOf(' ') + 1)}
+                <em>{c.hero.motto.slice(c.hero.motto.lastIndexOf(' ') + 1)}</em>
               </p>
               <div className="hbtns rv0" style={v(8)}>
                 <a className="cta-main" href="#how">

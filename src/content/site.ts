@@ -28,7 +28,7 @@ export interface SiteContent {
   nav: { id: SectionId; label: string }[];
   header: { sections: string; contact: string; toLight: string; toDark: string; language: string; home: string };
   verdict: Record<Verdict, string>;
-  hero: { title: string[]; accent: string; lead: string; primary: string; secondary: string };
+  hero: { title: string[]; accent: string; motto: string; primary: string; secondary: string };
   problem: {
     title: string;
     lead: string;
@@ -124,9 +124,9 @@ const en: SiteContent = {
   header: { sections: 'Page sections', contact: 'Contact', toLight: 'Switch to light appearance', toDark: 'Switch to dark appearance', language: 'Language', home: 'MINOS, back to top' },
   verdict: { pass: 'Pass', fail: 'Fail' },
   hero: {
-    title: ['Every', 'AI', 'must', 'face', 'its'],
-    accent: 'judge.',
-    lead: 'Judging an AI tool is harder than testing ordinary software. MINOS gives your test team a clear, repeatable way to evaluate it, without needing its source code.',
+    title: ['The', 'evaluation', 'gate', 'for'],
+    accent: 'AI assistants.',
+    motto: 'Every AI must face its judge.',
     primary: 'See how it works',
     secondary: 'Contact',
   },
@@ -407,9 +407,9 @@ const tr: SiteContent = {
   header: { sections: 'Sayfa bölümleri', contact: 'İletişim', toLight: 'Açık görünüme geç', toDark: 'Koyu görünüme geç', language: 'Dil', home: 'MINOS, başa dön' },
   verdict: { pass: 'Geçti', fail: 'Kaldı' },
   hero: {
-    title: ['Her', 'yapay', 'zekâ', 'yargıcıyla', 'yüzleşmek'],
-    accent: 'zorundadır.',
-    lead: 'Bir yapay zekâ aracını değerlendirmek, sıradan yazılımı test etmekten daha zordur. MINOS, test ekibinize bunu kaynak koda ihtiyaç duymadan, net ve tekrarlanabilir şekilde yapmanın yolunu sunar.',
+    title: ['Yapay', 'zekâ', 'asistanları', 'için'],
+    accent: 'değerlendirme kapısı.',
+    motto: 'Her yapay zekâ yargıcıyla yüzleşmek zorundadır.',
     primary: 'Nasıl çalıştığını gör',
     secondary: 'İletişim',
   },

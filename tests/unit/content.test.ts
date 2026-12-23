@@ -22,8 +22,9 @@ describe('site content', () => {
   });
 
   test('hero lines are the approved ones', () => {
-    expect([...content.en.hero.title, content.en.hero.accent].join(' ')).toBe('Every AI must face its judge.');
-    expect([...content.tr.hero.title, content.tr.hero.accent].join(' ')).toBe('Her yapay zekâ yargıcıyla yüzleşmek zorundadır.');
+    expect([...content.en.hero.title, content.en.hero.accent].join(' ')).toBe('The evaluation gate for AI assistants.');
+    expect(content.en.hero.motto).toBe('Every AI must face its judge.');
+    expect(content.tr.hero.motto).toBe('Her yapay zekâ yargıcıyla yüzleşmek zorundadır.');
   });
 
   test.each(locales)('%s avoids banned claims and placeholders', (locale) => {
