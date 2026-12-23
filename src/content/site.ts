@@ -51,7 +51,6 @@ export interface SiteContent {
     sample: string;
     cases: DemoCase[];
   };
-  score: Feature & { runs: string[]; rows: { name: string; kind: string; ok: boolean }[]; sum: string };
   turns: Feature & { user: string; botAsk: string; stop: string; simLabel: string; turns: { sim: boolean; text: string }[]; result: string; resultTool: string; resultTail: string };
   models: Feature & { heads: string[]; rows: { name: string; values: [string, string, string]; widths: [number, number, number]; pick?: true }[] };
   drift: Feature & { start: string; end: string; alert: string; chartLabel: string };
@@ -201,21 +200,6 @@ const en: SiteContent = {
         verdict: { ok: true, note: 'What it said matches what it did. The evidence is stored.' },
       },
     ],
-  },
-  score: {
-    title: 'Does “7 out of 10” pass or fail?',
-    lead: 'A judge can score the same answer differently on different runs, and where the pass line sits is often arbitrary.',
-    fixTitle: 'A verdict for every metric',
-    fixBody: 'Pass or fail, each with its evidence. A metric that can’t be measured is left out, not failed. A case that fails a critical metric can’t pass.',
-    sample: 'Sample: the same answer',
-    runs: ['Run 1', 'Run 2', 'Run 3'],
-    rows: [
-      { name: 'Correctness', kind: 'critical', ok: true },
-      { name: 'Groundedness', kind: 'critical', ok: false },
-      { name: 'Language', kind: 'critical', ok: true },
-      { name: 'Completeness', kind: 'weighted', ok: true },
-    ],
-    sum: 'Failed a critical metric',
   },
   turns: {
     title: 'Your customer doesn’t send one message and leave.',
@@ -455,21 +439,6 @@ const tr: SiteContent = {
         verdict: { ok: true, note: 'Söylenen ile yapılan aynı. Kanıtı kayıtlı.' },
       },
     ],
-  },
-  score: {
-    title: '“10 üzerinden 7” geçer mi, kalır mı?',
-    lead: 'Bir judge aynı cevaba farklı koşumlarda farklı puan verebilir. Geçme sınırı ise çoğu zaman keyfîdir.',
-    fixTitle: 'Her metrik için net karar',
-    fixBody: 'Geçti ya da kaldı, her biri kanıtıyla. Ölçülemeyen metrik kaldı sayılmaz, hesaba katılmaz. Kritik bir metrikte kalan vaka geçemez.',
-    sample: 'Örnek: aynı cevap',
-    runs: ['1. koşum', '2. koşum', '3. koşum'],
-    rows: [
-      { name: 'Doğruluk', kind: 'kritik', ok: true },
-      { name: 'Kaynağa dayanma', kind: 'kritik', ok: false },
-      { name: 'Dil', kind: 'kritik', ok: true },
-      { name: 'Eksiksizlik', kind: 'ağırlıklı', ok: true },
-    ],
-    sum: 'Kritik bir metrikte kaldı',
   },
   turns: {
     title: 'Müşteriniz tek mesaj yazıp gitmez.',

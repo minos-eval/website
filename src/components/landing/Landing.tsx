@@ -198,32 +198,6 @@ export function Landing({ c }: { c: SiteContent }) {
 
         <Demo d={c.demo} verdict={c.verdict} />
 
-        <Feature id="sv" f={c.score}>
-          <div className="v0">
-            <div className="score">
-              {['7', '5', '8'].map((n, i) => (
-                <div key={i}>
-                  <b>{n}</b>
-                  {c.score.runs[i]}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="v1">
-            {c.score.rows.map((r) => (
-              <div className="met" key={r.name}>
-                <span>{r.name}</span>
-                <small>{r.kind}</small>
-                <Chip ok={r.ok} label={r.ok ? c.verdict.pass : c.verdict.fail} />
-              </div>
-            ))}
-            <div className="sum">
-              <span>{c.score.sum}</span>
-              <b>{c.verdict.fail}</b>
-            </div>
-          </div>
-        </Feature>
-
         <Feature id="sv-turn" f={c.turns}>
           <div className="chat">
             <p className="bub">{c.turns.user}</p>

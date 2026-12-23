@@ -273,23 +273,13 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
 .runbtn.gone { opacity: 0; pointer-events: none; transform: scale(.85); }
 .demo .sample { margin-top: 1rem; }
 
-/* Score vs verdict (sticky two-step) */
+/* Feature sections (sticky two-step) */
 .sv .stage2 { display: grid; grid-template-columns: 1fr 1.1fr; gap: 4rem; align-items: center; }
 .sv .fix { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 3px solid var(--red); }
 .sv .fix h3 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
 .sv .fix p { margin-top: .6rem; color: var(--label-2); }
 .sv .vis { position: relative; min-height: 26rem; background: var(--cell); border: 1px solid var(--line); border-radius: 28px; padding: 1.75rem; overflow: hidden; }
 .sv .vis > small { font: .75rem var(--mono); color: var(--label-2); }
-.sv .v0, .sv .v1 { position: absolute; inset: 4rem 1.75rem 1.75rem; display: flex; flex-direction: column; justify-content: center; transition: opacity .5s, transform .7s var(--ease); }
-.sv .v1 { opacity: 0; transform: translateY(2rem); }
-.sv.s1 .v0 { opacity: 0; transform: translateY(-2rem); }
-.sv.s1 .v1 { opacity: 1; transform: none; transition-delay: .2s; }
-.score { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; color: var(--label-2); font-size: .875rem; }
-.score b { display: block; font-size: clamp(4rem, 9vw, 7.5rem); line-height: 1.05; font-weight: 600; letter-spacing: -.06em; color: var(--label); }
-.met { display: grid; grid-template-columns: 1fr auto auto; gap: 0 1.25rem; align-items: center; padding: .9rem 0; border-top: 1px solid var(--line); }
-.met small { font: .75rem var(--mono); color: var(--label-2); }
-.sum { margin: 1.25rem -1.75rem -1.75rem; padding: 1.1rem 1.75rem; background: #c8102e; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.sum b { font-size: 1.5rem; letter-spacing: -.02em; }
 .sv .js-fix { transition: opacity .6s var(--ease); }
 
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
@@ -299,7 +289,7 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
   .js .sv + .sv { margin-top: -30svh; }
 }
 @media not ((min-width: 1000px) and (prefers-reduced-motion: no-preference)) {
-  .sv .vis { min-height: 0; } .sv .v0, .sv .v1, .sv.s1 .v0, .sv.s1 .v1 { position: static; opacity: 1; transform: none; } .sv .v0 { margin: 1.5rem 0 2rem; }
+  .sv .vis { min-height: 0; }
   .js .sv:not(.s1) .js-fix { opacity: 1; }
   .sv { padding-block: 4.5rem; }
 }
