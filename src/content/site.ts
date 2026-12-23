@@ -124,8 +124,8 @@ const en: SiteContent = {
   header: { sections: 'Page sections', contact: 'Contact', toLight: 'Switch to light appearance', toDark: 'Switch to dark appearance', language: 'Language', home: 'MINOS, back to top' },
   verdict: { pass: 'Pass', fail: 'Fail' },
   hero: {
-    title: ['The', 'evaluation', 'gate', 'for'],
-    accent: 'AI assistants.',
+    title: ['The', 'evaluator', 'and', 'quality', 'gate', 'for'],
+    accent: 'your AI assistants.',
     motto: 'Every AI must face its judge.',
     primary: 'See how it works',
     secondary: 'Contact',
@@ -407,8 +407,8 @@ const tr: SiteContent = {
   header: { sections: 'Sayfa bölümleri', contact: 'İletişim', toLight: 'Açık görünüme geç', toDark: 'Koyu görünüme geç', language: 'Dil', home: 'MINOS, başa dön' },
   verdict: { pass: 'Geçti', fail: 'Kaldı' },
   hero: {
-    title: ['Yapay', 'zekâ', 'asistanları', 'için'],
-    accent: 'değerlendirme kapısı.',
+    title: ['Yapay', 'zekâ', 'asistanlarınızın', 'değerlendiricisi', 've', 'kalite'],
+    accent: 'kapısı.',
     motto: 'Her yapay zekâ yargıcıyla yüzleşmek zorundadır.',
     primary: 'Nasıl çalıştığını gör',
     secondary: 'İletişim',
