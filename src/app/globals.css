@@ -295,10 +295,13 @@ footer .col { display: flex; justify-content: space-between; gap: 2rem; flex-wra
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
   .js .sv { height: 160vh; padding-block: 0; }
   .js .sv .stick { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
+  /* Each pinned stage centres shorter content in a full screen; pull the next one up so the empty band between them stays small. */
+  .js .sv + .sv { margin-top: -30svh; }
 }
 @media not ((min-width: 1000px) and (prefers-reduced-motion: no-preference)) {
   .sv .vis { min-height: 0; } .sv .v0, .sv .v1, .sv.s1 .v0, .sv.s1 .v1 { position: static; opacity: 1; transform: none; } .sv .v0 { margin: 1.5rem 0 2rem; }
   .js .sv:not(.s1) .js-fix { opacity: 1; }
+  .sv { padding-block: 4.5rem; }
 }
 
 /* Calibration */
