@@ -44,9 +44,9 @@ for (const { path, locale } of pages) {
     await expect(page.locator('#faq .todo')).toHaveCount(0);
   });
 
-  test(`credit is the last line on ${path}`, async ({ page }) => {
+  test(`footer shows the copyright on ${path}`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.locator('footer')).toContainText('Eduard Lebiedzki');
+    await expect(page.locator('footer')).toContainText(c.credit.copyright);
   });
 }
 

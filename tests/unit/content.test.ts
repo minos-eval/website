@@ -37,10 +37,6 @@ describe('site content', () => {
     expect(JSON.stringify(content[locale])).not.toContain("'");
   });
 
-  test.each(locales)('%s credits the painter by the standard spelling', (locale) => {
-    expect(content[locale].credit.mural).toContain('Eduard Lebiedzki');
-  });
-
   test.each(locales)('%s labels every sample', (locale) => {
     const c = content[locale];
     for (const sample of [c.problem.sample, c.demo.sample, c.turns.sample, c.models.sample, c.drift.sample, c.calibration.legend]) {

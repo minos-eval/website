@@ -522,7 +522,6 @@ export function Landing({ c }: { c: SiteContent }) {
       <footer>
         <div className="col">
           <span>{c.credit.copyright}</span>
-          <span>{c.credit.mural}</span>
         </div>
       </footer>
     </>

@@ -95,7 +95,7 @@ export interface SiteContent {
   };
   faq: { title: string; items: { q: string; a: string }[] };
   close: { title: [string, string]; primary: string; secondary: string };
-  credit: { copyright: string; mural: string };
+  credit: { copyright: string };
 }
 
 const en: SiteContent = {
@@ -334,7 +334,7 @@ const en: SiteContent = {
     ],
   },
   close: { title: ['Every answer', 'deserves a verdict.'], primary: 'Talk to us on LinkedIn', secondary: 'See how it works' },
-  credit: { copyright: '© 2026 MINOS Evals', mural: 'Fresco: Carl Rahl and Eduard Lebiedzki, University of Athens. Cropped and retouched.' },
+  credit: { copyright: '© 2026 MINOS Evals' },
 };
 
 const tr: SiteContent = {
@@ -573,7 +573,7 @@ const tr: SiteContent = {
     ],
   },
   close: { title: ['Her cevap', 'bir kararı hak eder.'], primary: 'LinkedIn’den bize yazın', secondary: 'Nasıl çalıştığını gör' },
-  credit: { copyright: '© 2026 MINOS Evals', mural: 'Fresk: Carl Rahl ve Eduard Lebiedzki, Atina Üniversitesi. Kırpılmış ve rötuşlanmıştır.' },
+  credit: { copyright: '© 2026 MINOS Evals' },
 };
 
 export const content: Record<Locale, SiteContent> = { tr, en };
